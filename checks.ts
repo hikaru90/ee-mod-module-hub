@@ -1,7 +1,7 @@
 import type { HubModulePublishV1, HubProblem } from '../../src/lib/module-hub/contract'
 import { CORE_SCHEMA, load, YAMLException } from 'js-yaml'
+import { CORE_API_LOCK as lock } from '$lib/module-hub/core-api-lock'
 import { CORE_API_VERSION } from '../../contracts/core-api-version'
-import lock from '../../contracts/core-api.lock.json'
 import { DEPRECATIONS } from '../../contracts/deprecations'
 import { ModuleBundleError, readBundle, sha256Hex, type BundleEntry } from '../../contracts/module-bundle'
 import {

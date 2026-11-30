@@ -1,21 +1,15 @@
 import type { ModuleReceiptV1 } from '../../contracts/module-receipt'
 import type { ModuleRunState } from '../../contracts/module-workload'
+import type { ModuleSummaryDto } from '$lib/server/db/module-hub.schema'
 
 /**
  * The module hub's vocabulary as the owner (and the owner's agent) reads it
- * (plan/phase-upgrades-u2.md §7). Pure — no server imports — so the
+ * (plan/phase-upgrades-u2.md §7). Pure — type-only imports, no server code — so the
  * Contribute → Modules page shares it.
  */
 
-/** What the LLM wrote about one published version: new text, no decision. */
-export type ModuleSummaryDto = {
-  /** What the module does, for a person. */
-  does: string
-  /** What it reads and changes in the company (the core tools and events it uses). */
-  touches: string
-  /** What leaves the company through it (mail, messages, anything external). */
-  sendsOut: string
-}
+// Stored in the core's tables (src/lib/server/db/module-hub.schema.ts), so typed there.
+export type { HubFileDto, ModuleSummaryDto } from '$lib/server/db/module-hub.schema'
 
 export type HubModuleListItem = {
   installId: string
@@ -28,8 +22,6 @@ export type HubModuleListItem = {
   firstPublishedAt: string
   lastPublishedAt: string
 }
-
-export type HubFileDto = { path: string; size: number; mode: number }
 
 export type HubVersionListItem = {
   bundleSha256: string
