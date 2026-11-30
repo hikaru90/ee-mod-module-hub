@@ -3,6 +3,7 @@
   import PageFrame from '$lib/components/page/page-frame.svelte'
   import PageHeader from '$lib/components/page/page-header.svelte'
   import type { PageProps } from '$lib/module-kit/types'
+  import type { actions, load } from './+page.server'
   import { docTitle } from '$lib/shell/title'
 
   /**
@@ -12,7 +13,7 @@
    * the module_hub.* tools (+page.server.ts); summarising again is the one
    * action (module_hub.summarize).
    */
-  let { data, form }: PageProps = $props()
+  let { data, form }: PageProps<typeof load, typeof actions> = $props()
 
   const short = (sha: string) => sha.slice(0, 12)
   const day = (iso: string) => iso.slice(0, 10)
@@ -126,7 +127,7 @@
               <button class="rounded-md border border-border px-3 py-1 text-sm hover:bg-foreground/5">Summarise again</button>
             </form>
           {/if}
-          {#if form?.error}
+          {#if form && 'error' in form}
             <p class="mt-2 text-sm text-destructive" role="alert">{form.error}</p>
           {/if}
         </div>

@@ -43,7 +43,7 @@ function readError(err: unknown): never {
 
 const param = (url: URL, key: string) => url.searchParams.get(key)?.trim() || undefined
 
-export const load: PageServerLoad = async ({ locals, url }) => {
+export const load = (async ({ locals, url }) => {
   const p = await principal(locals)
   const query = param(url, 'q')
   const cursor = param(url, 'cursor')
@@ -62,9 +62,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   } catch (err) {
     readError(err)
   }
-}
+}) satisfies PageServerLoad
 
-export const actions: Actions = {
+export const actions = {
   summarize: async ({ locals, request }) => {
     const p = await principal(locals)
     const sha = String((await request.formData()).get('bundle_sha256') ?? '')
@@ -79,4 +79,4 @@ export const actions: Actions = {
       return fail(502, { error: err instanceof Error ? err.message : String(err) })
     }
   },
-}
+} satisfies Actions
