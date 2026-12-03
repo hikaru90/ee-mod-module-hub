@@ -5,6 +5,7 @@
   import type { PageProps } from '$lib/module-kit/types'
   import type { actions, load } from './+page.server'
   import { docTitle } from '$lib/shell/title'
+  import { m } from '$lib/paraglide/messages.js'
 
   /**
    * Contribute → Modules (plan/phase-upgrades-u2.md §7): the module hub's
@@ -26,52 +27,54 @@
 </script>
 
 <svelte:head>
-  <title>{docTitle('Modules')}</title>
+  <title>{docTitle(m.modules_hub_title())}</title>
 </svelte:head>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- every link here is query-only (?q=, ?install=&module=, &sha=, &path=) on this same page -->
 
 <PageFrame testid="contribute-modules">
-  <PageHeader title="Modules" part="contribute">
+  <PageHeader title={m.modules_hub_title()} part="contribute">
     {#snippet info()}
-      <p>Modules that eigenEnterprise installs built and published (Apache-2.0). The hub checks each bundle and signs a receipt; boxes run only receipted code.</p>
+      <p>{m.modules_hub_info()}</p>
     {/snippet}
   </PageHeader>
 
   <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
-    <section aria-label="Published modules" class="min-w-0">
+    <section aria-label={m.modules_hub_published_label()} class="min-w-0">
       <form method="GET" class="mb-3">
         <input
           name="q"
           value={data.query}
-          placeholder="Find a module"
+          placeholder={m.modules_hub_find_placeholder()}
           class="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm"
         />
       </form>
       {#if data.list.modules.length === 0}
-        <p class="text-sm text-foreground/60">No modules published yet.</p>
+        <p class="text-sm text-foreground/60">{m.modules_hub_none_published()}</p>
       {:else}
         <ul class="divide-y divide-border rounded-md border border-border" data-testid="hub-modules">
-          {#each data.list.modules as m (m.installId + m.moduleId)}
+          {#each data.list.modules as mod (mod.installId + mod.moduleId)}
             <li>
-              <a href={moduleHref(m.installId, m.moduleId)} class="block px-3 py-2 hover:bg-foreground/5">
-                <span class="font-medium">{m.name}</span>
-                <span class="text-xs text-foreground/60">{m.moduleId}@{m.latestVersion}</span>
-                <span class="block truncate text-xs text-foreground/60">{m.description}</span>
+              <a href={moduleHref(mod.installId, mod.moduleId)} class="block px-3 py-2 hover:bg-foreground/5">
+                <span class="font-medium">{mod.name}</span>
+                <span class="text-xs text-foreground/60">{mod.moduleId}@{mod.latestVersion}</span>
+                <span class="block truncate text-xs text-foreground/60">{mod.description}</span>
                 <span class="text-xs text-foreground/60 tabular-nums">
-                  install {m.installId.slice(0, 8)} · {m.versions} version{m.versions === 1 ? '' : 's'} · {day(m.lastPublishedAt)}
+                  {mod.versions === 1
+                    ? m.modules_hub_list_meta_one({ install: mod.installId.slice(0, 8), day: day(mod.lastPublishedAt) })
+                    : m.modules_hub_list_meta_other({ install: mod.installId.slice(0, 8), count: mod.versions, day: day(mod.lastPublishedAt) })}
                 </span>
               </a>
             </li>
           {/each}
         </ul>
         {#if data.list.cursor}
-          <a class="mt-2 inline-block text-sm underline" href={`?q=${encodeURIComponent(data.query)}&cursor=${data.list.cursor}`}>More</a>
+          <a class="mt-2 inline-block text-sm underline" href={`?q=${encodeURIComponent(data.query)}&cursor=${data.list.cursor}`}>{m.modules_hub_more()}</a>
         {/if}
       {/if}
     </section>
 
-    <section aria-label="Module" class="min-w-0 space-y-6">
+    <section aria-label={m.modules_hub_module_label()} class="min-w-0 space-y-6">
       {#if data.detail}
         <div>
           <h2 class="text-lg font-semibold">{data.detail.module.name}</h2>
@@ -79,7 +82,7 @@
         </div>
 
         <div>
-          <h3 class="mb-2 text-sm font-semibold">Versions</h3>
+          <h3 class="mb-2 text-sm font-semibold">{m.modules_hub_versions()}</h3>
           <ul class="space-y-1 text-sm" data-testid="hub-versions">
             {#each data.detail.versions as v (v.bundleSha256)}
               <li>
@@ -93,13 +96,13 @@
         </div>
 
         <div>
-          <h3 class="mb-2 text-sm font-semibold">Installs running it</h3>
+          <h3 class="mb-2 text-sm font-semibold">{m.modules_hub_runs()}</h3>
           {#if data.detail.runs.length === 0}
-            <p class="text-sm text-foreground/60">No install has reported running it.</p>
+            <p class="text-sm text-foreground/60">{m.modules_hub_no_runs()}</p>
           {:else}
             <ul class="space-y-1 text-sm tabular-nums" data-testid="hub-runs">
               {#each data.detail.runs as r (r.installId)}
-                <li>install {r.installId.slice(0, 8)} · {r.version} ({short(r.bundleSha256)}) · {r.state} · {day(r.reportedAt)}</li>
+                <li>{m.modules_hub_run_row({ install: r.installId.slice(0, 8), version: r.version, sha: short(r.bundleSha256), state: r.state, day: day(r.reportedAt) })}</li>
               {/each}
             </ul>
           {/if}
@@ -108,23 +111,23 @@
 
       {#if data.version}
         <div>
-          <h3 class="mb-2 text-sm font-semibold">Summary of {data.version.version}</h3>
+          <h3 class="mb-2 text-sm font-semibold">{m.modules_hub_summary_of({ version: data.version.version })}</h3>
           {#if data.version.summary}
             <dl class="space-y-2 text-sm" data-testid="hub-summary">
-              <dt class="font-medium">What it does</dt>
+              <dt class="font-medium">{m.modules_hub_what_it_does()}</dt>
               <dd class="text-foreground/80">{data.version.summary.does}</dd>
-              <dt class="font-medium">What it touches</dt>
+              <dt class="font-medium">{m.modules_hub_what_it_touches()}</dt>
               <dd class="text-foreground/80">{data.version.summary.touches}</dd>
-              <dt class="font-medium">What it sends out</dt>
+              <dt class="font-medium">{m.modules_hub_what_it_sends_out()}</dt>
               <dd class="text-foreground/80">{data.version.summary.sendsOut}</dd>
             </dl>
           {:else}
-            <p class="text-sm text-foreground/60">Not summarised yet.</p>
+            <p class="text-sm text-foreground/60">{m.modules_hub_not_summarised()}</p>
           {/if}
           {#if data.canSummarize}
             <form method="POST" action="?/summarize" use:enhance class="mt-2">
               <input type="hidden" name="bundle_sha256" value={data.version.bundleSha256} />
-              <button class="rounded-md border border-border px-3 py-1 text-sm hover:bg-foreground/5">Summarise again</button>
+              <button class="rounded-md border border-border px-3 py-1 text-sm hover:bg-foreground/5">{m.modules_hub_summarise_again()}</button>
             </form>
           {/if}
           {#if form && 'error' in form}
@@ -133,20 +136,20 @@
         </div>
 
         <div>
-          <h3 class="mb-2 text-sm font-semibold">Reach</h3>
+          <h3 class="mb-2 text-sm font-semibold">{m.modules_hub_reach()}</h3>
           <p class="text-sm">
-            Uses: {[...((data.version.uses.tools as string[]) ?? []), ...((data.version.uses.events as string[]) ?? [])].join(', ') || 'nothing'}
+            {m.modules_hub_uses({ uses: [...((data.version.uses.tools as string[]) ?? []), ...((data.version.uses.events as string[]) ?? [])].join(', ') || m.modules_hub_uses_nothing() })}
           </p>
           {#if data.version.deprecatedUses.length}
-            <p class="text-sm text-foreground/70">Deprecated uses: {data.version.deprecatedUses.join(', ')}</p>
+            <p class="text-sm text-foreground/70">{m.modules_hub_deprecated_uses({ uses: data.version.deprecatedUses.join(', ') })}</p>
           {/if}
           <p class="text-xs text-foreground/60 tabular-nums">
-            bundle {short(data.version.bundleSha256)} · {kb(data.version.bytes)} · {data.version.files} files · core-api {data.version.coreApi} · receipt key {data.version.receipt.keyId}
+            {m.modules_hub_bundle_meta({ sha: short(data.version.bundleSha256), size: kb(data.version.bytes), files: data.version.files, coreApi: data.version.coreApi, keyId: data.version.receipt.keyId })}
           </p>
         </div>
 
         <div>
-          <h3 class="mb-2 text-sm font-semibold">Code</h3>
+          <h3 class="mb-2 text-sm font-semibold">{m.modules_hub_code()}</h3>
           <ul class="grid gap-x-4 text-sm sm:grid-cols-2" data-testid="hub-files">
             {#each data.files as f (f.path)}
               <li class="truncate">
@@ -159,18 +162,18 @@
             <div class="mt-3">
               <p class="mb-1 font-mono text-xs">{data.file.path}</p>
               {#if data.file.binary}
-                <p class="text-sm text-foreground/60">A binary file ({kb(data.file.size)}).</p>
+                <p class="text-sm text-foreground/60">{m.modules_hub_binary_file({ size: kb(data.file.size) })}</p>
               {:else}
                 <pre class="max-h-[32rem] overflow-auto rounded-md border border-border bg-foreground/5 p-3 text-xs" data-testid="hub-file">{data.file.content}</pre>
                 {#if data.file.truncated}
-                  <p class="text-xs text-foreground/60">Cut at 256 KB of {kb(data.file.size)}.</p>
+                  <p class="text-xs text-foreground/60">{m.modules_hub_file_cut({ size: kb(data.file.size) })}</p>
                 {/if}
               {/if}
             </div>
           {/if}
         </div>
       {:else if !data.detail}
-        <p class="text-sm text-foreground/60">Pick a module to read its versions, code and summary.</p>
+        <p class="text-sm text-foreground/60">{m.modules_hub_pick()}</p>
       {/if}
     </section>
   </div>
