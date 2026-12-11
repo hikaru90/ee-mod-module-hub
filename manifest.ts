@@ -24,6 +24,9 @@ export const moduleHubManifest: ModuleManifest = {
   id: MODULE_HUB_MODULE_ID,
   name: 'Module hub',
   internal: true,
+  // Its signed requests are authenticated through contribute-hub's install-auth port, which only
+  // answers while contribute-hub is on: activation is refused without it (kernel.module_activate).
+  requires: ['contribute-hub'],
   version: '0.1.0',
   description: 'The central board of modules every eigenEnterprise install published.',
   toolNamespaces: [MODULE_HUB_MODULE_ID, 'module_hub'],

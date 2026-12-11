@@ -1,7 +1,9 @@
 import type { HubModuleRow, HubModuleVersion, ModuleHubStore } from './store'
 import { and, desc, eq, ilike, isNull, or, sql } from 'drizzle-orm'
 import type { AppDatabase } from '$lib/server/db/context'
-import { hubInstalls } from '$lib/server/db/contribute.schema'
+// hub_installs is contribute-hub's table (its schema ships in that module since wave 3a); the module hub
+// joins it until it moves onto the SDK itself (plan/phase-module-repos.md).
+import { hubInstalls } from '../contribute-hub/schema'
 import { hubModuleRuns, hubModules, hubModuleVersions } from '$lib/server/db/module-hub.schema'
 
 /** ModuleHubStore over Postgres (migration 0180; company-level tables, no RLS — used only where the module hub is active). */
