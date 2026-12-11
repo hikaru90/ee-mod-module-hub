@@ -3,16 +3,10 @@ import { randomUUID } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gunzipSync, gzipSync } from 'node:zlib'
-import { CORE_API_VERSION } from '../../contracts/core-api-version'
-import {
-  TEST_ONLY_MODULE_HUB_ORIGIN,
-  TEST_ONLY_MODULE_HUB_PRIVATE_KEY_PKCS8,
-} from '../../contracts/fixtures/module-hub-test-key'
-import { createBundle, sha256Hex, type BundleFile } from '../../contracts/module-bundle'
-import { parseModuleManifestYaml } from '../../contracts/module-manifest'
-import { MODULE_HUB_PATHS, type HubModulePublishV1 } from '../../src/lib/module-hub/contract'
+import { createBundle, MODULE_HUB_PATHS, parseModuleManifestYaml, sha256Hex, type BundleFile, type HubModulePublishV1 } from 'eigen-sdk/official/hub-kit'
+import { TEST_ONLY_MODULE_HUB_ORIGIN, TEST_ONLY_MODULE_HUB_PRIVATE_KEY_PKCS8 } from 'eigen-sdk/official/test-kernel'
 import { memoryBundleStorage } from './bundles'
-import { lockCatalog, type HubCatalog } from './checks'
+import type { HubCatalog } from './checks'
 import { memoryModuleHubStore } from './memory-store'
 
 /** The contract's hello fixture module (contracts/fixtures/modules/hello). */
@@ -27,6 +21,32 @@ export function helloFiles(): BundleFile[] {
     .sort()
     .map((name) => ({ path: name, content: new Uint8Array(readFileSync(join(HELLO_DIR, name))) }))
 }
+
+/** The core's contract lock (contracts/core-api.lock.json), read as data like the hello fixture. */
+const LOCK_FILE = join(import.meta.dirname, '../../contracts/core-api.lock.json')
+
+/**
+ * The catalog of the core these specs run against — what the host's catalog() gives a hub box: its
+ * lock's tools, events, slots and core-api version. No item deprecated (a spec that needs one says so).
+ */
+export function testCatalog(): HubCatalog {
+  const lock = JSON.parse(readFileSync(LOCK_FILE, 'utf8')) as {
+    coreApi: string
+    tools: { name: string }[]
+    events: { type: string }[]
+    uiSlots: { name: string }[]
+  }
+  return {
+    coreApi: lock.coreApi,
+    tools: new Set(lock.tools.map((t) => t.name)),
+    events: new Set(lock.events.map((e) => e.type)),
+    slots: new Set(lock.uiSlots.map((s) => s.name)),
+    deprecated: new Set(),
+  }
+}
+
+/** The running core's core-api version (the publishing box's, in these specs). */
+export const CORE_API_VERSION = testCatalog().coreApi
 
 export function helloYaml(): string {
   return readFileSync(join(HELLO_DIR, 'module.yaml'), 'utf8')
@@ -93,7 +113,7 @@ export const T0 = Date.parse('2026-11-24T10:00:00Z')
  * An in-memory module hub with the TEST-ONLY receipt key and a clock the spec
  * moves. Authentication is a stub here (the module imports no other); the
  * composed hub with the contribute hub's real signature check, replay guard
- * and revocation is src/lib/server/module-hub/test-fixtures.ts.
+ * and revocation is the core's src/lib/server/module-hub/test-fixtures.ts.
  */
 export function moduleHubFixture(opts: { catalog?: HubCatalog } = {}) {
   const installs = new Map<string, { revokedAt: Date | null }>()
@@ -112,7 +132,7 @@ export function moduleHubFixture(opts: { catalog?: HubCatalog } = {}) {
     bundles,
     signingKey: () => TEST_ONLY_MODULE_HUB_PRIVATE_KEY_PKCS8,
     origin: () => TEST_ONLY_MODULE_HUB_ORIGIN,
-    catalog: opts.catalog ?? lockCatalog(),
+    catalog: opts.catalog ?? testCatalog(),
     enqueueSummary: async (sha) => {
       summaries.push(sha)
     },

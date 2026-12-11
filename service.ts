@@ -2,26 +2,31 @@ import type { BundleStorage } from './bundles'
 import type { HubModuleRow, HubModuleVersion, ModuleHubStore } from './store'
 import type { HubFileContent, HubModuleDetail, HubModuleListItem, HubVersionDetail, HubVersionListItem } from './types'
 import { z } from 'zod'
-import { BUNDLE_LIMITS, bundleFileText, readBundle, type BundleEntry } from '../../contracts/module-bundle'
-import { canonicalManifestJson, manifestSha256 } from '../../contracts/module-manifest'
-import { signReceipt, type ModuleReceiptV1 } from '../../contracts/module-receipt'
 import {
+  BUNDLE_LIMITS,
+  bundleFileText,
   bundleShaSchema,
+  canonicalManifestJson,
   hubModulePublishV1,
   hubModuleRunV1,
+  manifestSha256,
   MAX_PUBLISH_BODY_BYTES,
+  readBundle,
+  signReceipt,
+  type BundleEntry,
   type HubProblem,
   type HubRefusalAnswer,
   type HubRunAnswer,
-} from '../../src/lib/module-hub/contract'
+  type ModuleReceiptV1,
+} from 'eigen-sdk/official/hub-kit'
 import { checkPublish, LICENSE, type HubCatalog } from './checks'
 import { ModuleHubError } from './errors'
 
 /**
  * The module hub (plan/phase-upgrades-u2.md §6–§7), on the central box. Every
  * request is signed like a contribution and passes the contribute hub's own
- * authentication first (injected as `authenticate`; the composition in
- * src/lib/server/module-hub wires it, so no module imports another) — unknown install / bad or stale signature → 401,
+ * authentication first (injected as `authenticate`: its port contribute-hub.install-auth, wired in
+ * live.ts, so no module imports another) — unknown install / bad or stale signature → 401,
  * revoked → 403, replay → 401, over the hourly limit → 429 — before any byte
  * of the body is read. Then:
  *
@@ -48,9 +53,9 @@ export type ModuleHubDeps = {
   store: ModuleHubStore
   bundles: BundleStorage
   /** The hub's Ed25519 receipt key, base64 DER PKCS#8 (`MODULE_HUB_SIGNING_KEY`); throws when unset. */
-  signingKey: () => string
-  /** The hub's own origin (scheme://host[:port]), named in every receipt. */
-  origin: () => string
+  signingKey: () => string | Promise<string>
+  /** The hub's own origin (scheme://host[:port]), named in every receipt; throws when unset. */
+  origin: () => string | Promise<string>
   catalog: HubCatalog
   /** Queues the summary of a newly published version (a job-queue job through the gateway). */
   enqueueSummary: (bundleSha256: string) => Promise<void>
@@ -124,9 +129,10 @@ export async function publishModule(deps: ModuleHubDeps, req: ModuleHubRequest):
   if (existing) return existingAnswer(deps, existing, install.installId, p.module_id, p.commit)
 
   const at = new Date(deps.now())
+  const [hub, signingKey] = [await deps.origin(), await deps.signingKey()]
   const receipt: ModuleReceiptV1 = signReceipt(
     {
-      hub: deps.origin(),
+      hub,
       installId: install.installId,
       moduleId: manifest.id,
       version: manifest.version,
@@ -138,7 +144,7 @@ export async function publishModule(deps: ModuleHubDeps, req: ModuleHubRequest):
       deprecatedUses: checked.deprecatedUses,
       issuedAt: at.toISOString(),
     },
-    deps.signingKey(),
+    signingKey,
   )
   // Content-addressed: stored before the row, so a row never names missing bytes.
   await deps.bundles.put(p.bundle_sha256, bytes)

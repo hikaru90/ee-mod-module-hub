@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { OutputScriptError } from '$lib/server/llm/output-language'
-import { readBundle } from '../../contracts/module-bundle'
+import { readBundle } from 'eigen-sdk/official/hub-kit'
 import { publishModule } from './service'
 import { buildSummaryMessages, summarizeVersion, summarySource, SummaryFailedError, type SummaryChat } from './summarize'
 import { bundleOf, helloFiles, moduleHubFixture, publishBody, withFile } from './test-fixtures'
+
+/** The gateway's instruction and script check are the host's (ctx.llm, moduleHubServices): doubles here. */
+const instruction = (language: string) => `Write the whole text in ${language === 'de' ? 'German' : 'English'} only.`
+class OutputScriptError extends Error {}
+const anyScript = (text: string) => text
 
 const answer = (content: string) => ({ choices: [{ message: { content } }] })
 const GOOD = JSON.stringify({ does: 'Greets a person by name.', touches: 'Reads the member list.', sends_out: 'Nothing leaves the company.' })
@@ -40,6 +44,8 @@ describe('module summary (plan/phase-upgrades-u2.md §7)', () => {
         },
         runAsOwner: (fn) => fn('owner-1'),
         language: async () => 'en',
+        instruction,
+        assertOutputScript: anyScript,
         now: () => new Date('2026-11-24T12:00:00Z'),
       },
       b.sha256,
@@ -65,6 +71,8 @@ describe('module summary (plan/phase-upgrades-u2.md §7)', () => {
       },
       runAsOwner: <T>(fn: (u: string) => Promise<T>) => fn('owner-1'),
       language: async () => 'en',
+      instruction,
+      assertOutputScript: anyScript,
       now: () => new Date(),
     }
     await expect(summarizeVersion(deps, b.sha256)).rejects.toBeInstanceOf(SummaryFailedError)
@@ -74,13 +82,13 @@ describe('module summary (plan/phase-upgrades-u2.md §7)', () => {
 
   it('the prompt carries the manifest', () => {
     const b = bundleOf()
-    const messages = buildSummaryMessages({ manifest: b.manifest as never }, readBundle(b.bytes).entries, 'en')
+    const messages = buildSummaryMessages({ manifest: b.manifest as never }, readBundle(b.bytes).entries, instruction('en'))
     expect(messages[1]!.content).toContain('"members.list"')
   })
 
-  it("the prompt names the owner's language instead of a fixed English", () => {
+  it("the prompt carries the gateway's instruction for the owner's language instead of a fixed English", () => {
     const b = bundleOf()
-    const [system] = buildSummaryMessages({ manifest: b.manifest as never }, readBundle(b.bytes).entries, 'de')
+    const [system] = buildSummaryMessages({ manifest: b.manifest as never }, readBundle(b.bytes).entries, instruction('de'))
     expect(system!.content).toContain('Write the whole text in German only.')
     expect(system!.content).not.toContain('plain-English')
   })
@@ -88,6 +96,7 @@ describe('module summary (plan/phase-upgrades-u2.md §7)', () => {
   it("a summary in a foreign script (wish d0a0c775) is refused loud and stores nothing", async () => {
     const { f, b } = await published()
     const asked: string[] = []
+    const checked: { text: string; language: string }[] = []
     const deps = {
       store: f.moduleStore,
       bundles: f.bundles,
@@ -97,10 +106,18 @@ describe('module summary (plan/phase-upgrades-u2.md §7)', () => {
         asked.push(userId)
         return 'en'
       },
+      instruction,
+      // The gateway refuses the Han characters in an English summary (ctx.llm.assertOutputScript).
+      assertOutputScript: (text: string, opts: { language: string; what: string }) => {
+        checked.push({ text, language: opts.language })
+        if (/\p{Script=Han}/u.test(text)) throw new OutputScriptError(`${opts.what}: a foreign script`)
+        return text
+      },
       now: () => new Date(),
     }
     await expect(summarizeVersion(deps, b.sha256)).rejects.toBeInstanceOf(OutputScriptError)
     expect(asked).toEqual(['owner-1'])
+    expect(checked).toEqual([{ text: 'Greets 一个 person.\nReads members.\nNothing.', language: 'en' }])
     expect((await f.moduleStore.getVersion(b.sha256))?.summary).toBeNull()
   })
 })

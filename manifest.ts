@@ -1,6 +1,9 @@
-import type { ModuleManifest } from '$lib/kernel/modules'
+import type { HubModuleManifest } from 'eigen-sdk/official/hub-kit'
 
 export const MODULE_HUB_MODULE_ID = 'module-hub'
+
+/** The summary job's type: queued after a publish, run by the handler start() provides (the core's drain names it too). */
+export const MODULE_HUB_SUMMARY_JOB = 'module_hub_summarize'
 
 /** The owner's hands on the module hub: read every published module, its code and runs; summarise a version again. */
 export const MODULE_HUB_TOOL_NAMES = [
@@ -20,7 +23,7 @@ export const MODULE_HUB_TOOL_NAMES = [
  * on the central box only. Internal: it lives at Contribute → Modules. While
  * it is off its /api/hub/modules/* endpoints answer 404.
  */
-export const moduleHubManifest: ModuleManifest = {
+export const moduleHubManifest: HubModuleManifest = {
   id: MODULE_HUB_MODULE_ID,
   name: 'Module hub',
   internal: true,

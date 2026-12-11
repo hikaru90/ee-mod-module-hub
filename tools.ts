@@ -1,6 +1,6 @@
 import type { ModuleSummaryDto } from './types'
 import { z } from 'zod'
-import type { ToolDescriptor } from '$lib/kernel/types'
+import type { ToolDescriptor } from 'eigen-sdk/official/hub-kit'
 import { MODULE_HUB_MODULE_ID } from './manifest'
 import { getHubModule, getHubVersion, hubVersionFile, hubVersionTree, listHubModules, type ModuleHubDeps } from './service'
 
@@ -28,16 +28,10 @@ export type ModuleHubToolDeps = {
   summarize: (bundleSha256: string) => Promise<ModuleSummaryDto>
 }
 
-const live: ModuleHubToolDeps = {
-  deps: async () => (await import('./live')).moduleHubDeps(),
-  summarize: async (s) => (await import('./live')).summarizeNow(s),
-}
-
 const READ_ROLES = ['admin', 'agent']
 
-export function createModuleHubTools(opts: Partial<ModuleHubToolDeps> = {}): ToolDescriptor[] {
-  const deps = opts.deps ?? live.deps
-  const summarize = opts.summarize ?? live.summarize
+/** The tools over `deps` (live.ts through the SDK context in official.ts; the in-memory hub in specs). */
+export function createModuleHubTools({ deps, summarize }: ModuleHubToolDeps): ToolDescriptor[] {
   return [
     {
       name: 'module_hub.list',

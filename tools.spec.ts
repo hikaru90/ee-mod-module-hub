@@ -1,11 +1,21 @@
 import type { HubFileContent, HubModuleDetail, HubModuleListItem } from './types'
 import { describe, expect, it } from 'vitest'
-import { KernelRegistry } from '$lib/kernel/registry'
-import type { ToolContext } from '$lib/kernel/types'
-import { MODULE_HUB_TOOL_NAMES } from './manifest'
+import type { ToolContext } from 'eigen-sdk/official/hub-kit'
+import { MODULE_HUB_MODULE_ID, MODULE_HUB_TOOL_NAMES, moduleHubManifest } from './manifest'
 import { publishModule } from './service'
 import { bundleOf, moduleHubFixture, publishBody } from './test-fixtures'
 import { createModuleHubTools } from './tools'
+
+/** The tools over deps that are never reached (the shape checks call no handler). */
+const unwired = () =>
+  createModuleHubTools({
+    deps: async () => {
+      throw new Error('no deps in this spec')
+    },
+    summarize: async () => {
+      throw new Error('no summary in this spec')
+    },
+  })
 
 const agentCtx: ToolContext = { principal: { id: 'agent-1', kind: 'agent', roles: ['agent'] }, requestId: 'r1' }
 
@@ -29,7 +39,7 @@ async function seeded() {
 
 describe('module_hub.* tools', () => {
   it('match the manifest: reads for admin and agent, summarise for admin only', () => {
-    const tools = createModuleHubTools()
+    const tools = unwired()
     expect(tools.map((t) => t.name)).toEqual([...MODULE_HUB_TOOL_NAMES])
     expect(Object.fromEntries(tools.map((t) => [t.name, [t.auditClass, t.permission.roles]]))).toEqual({
       'module_hub.list': ['read', ['admin', 'agent']],
@@ -41,10 +51,14 @@ describe('module_hub.* tools', () => {
     })
   })
 
-  it('register in a registry (activity on the mutation)', () => {
-    const registry = new KernelRegistry()
-    for (const t of createModuleHubTools()) registry.register(t)
-    expect(registry.list().filter((t) => t.module === 'module-hub')).toHaveLength(MODULE_HUB_TOOL_NAMES.length)
+  it('are what the registry takes: the manifest's tools, in its namespace, activity and approval risk on the mutation', () => {
+    const tools = unwired()
+    expect(tools.map((t) => t.name)).toEqual(moduleHubManifest.tools)
+    for (const t of tools) {
+      expect(t.module).toBe(MODULE_HUB_MODULE_ID)
+      expect(moduleHubManifest.toolNamespaces).toContain(t.name.split('.')[0])
+      if (t.auditClass !== 'read') expect([typeof t.activity, t.approvalRisk]).toEqual(['function', 'internal'])
+    }
   })
 
   it('the agent lists, reads a module, its tree and a file', async () => {

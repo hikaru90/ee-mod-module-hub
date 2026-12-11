@@ -1,7 +1,7 @@
 /**
- * Module hub failures with their HTTP meaning (src/lib/server/module-hub/http.ts
- * maps them). Authentication failures (401/403/429) are the contribute hub's
- * own errors, raised by the injected `authenticate`.
+ * Module hub failures with their HTTP meaning (http.ts maps them).
+ * Authentication failures (401/403/429) are the contribute hub's refusals,
+ * raised by the injected `authenticate` as InstallRefused (http.ts).
  */
 export class ModuleHubError extends Error {
   constructor(

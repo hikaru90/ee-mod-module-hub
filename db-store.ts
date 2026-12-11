@@ -1,16 +1,20 @@
 import type { HubModuleRow, HubModuleVersion, ModuleHubStore } from './store'
-import { and, desc, eq, ilike, isNull, or, sql } from 'drizzle-orm'
-import type { AppDatabase } from '$lib/server/db/context'
-// hub_installs is contribute-hub's table (its schema ships in that module since wave 3a); the module hub
-// joins it until it moves onto the SDK itself (plan/phase-module-repos.md).
-import { hubInstalls } from '../contribute-hub/schema'
-import { hubModuleRuns, hubModules, hubModuleVersions } from '$lib/server/db/module-hub.schema'
+import { and, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm'
+import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
+import type * as schema from './schema'
+import { hubModuleRuns, hubModules, hubModuleVersions } from './schema'
 
 /** ModuleHubStore over Postgres (migration 0180; company-level tables, no RLS — used only where the module hub is active). */
+/** The module hub's tables in Postgres (schema.ts; created by core migration 0180). */
+export type ModuleHubDb = PostgresJsDatabase<typeof schema>
 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`)
 
-export function dbModuleHubStore(db: AppDatabase): ModuleHubStore {
+/**
+ * `activeInstallIds`: the registered installs that are not revoked — the contribute hub's, through its
+ * port contribute-hub.installs (hub_installs is that module's table); the listing shows only their modules.
+ */
+export function dbModuleHubStore(db: ModuleHubDb, activeInstallIds: () => Promise<string[]>): ModuleHubStore {
   const rowSelect = {
     installId: hubModules.installId,
     moduleId: hubModules.moduleId,
@@ -69,9 +73,10 @@ export function dbModuleHubStore(db: AppDatabase): ModuleHubStore {
     async listModules({ query, offset, limit }) {
       const q = query?.trim()
       const match = q ? or(ilike(hubModules.moduleId, `%${escapeLike(q)}%`), ilike(hubModules.name, `%${escapeLike(q)}%`)) : undefined
+      const installs = await activeInstallIds()
+      if (installs.length === 0) return []
       const rows = await moduleRows()
-        .innerJoin(hubInstalls, eq(hubInstalls.installId, hubModules.installId))
-        .where(and(isNull(hubInstalls.revokedAt), match))
+        .where(and(inArray(hubModules.installId, installs), match))
         .orderBy(desc(hubModules.lastPublishedAt), hubModules.installId, hubModules.moduleId)
         .offset(offset)
         .limit(limit)

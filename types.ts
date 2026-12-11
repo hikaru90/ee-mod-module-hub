@@ -1,6 +1,5 @@
-import type { ModuleReceiptV1 } from '../../contracts/module-receipt'
-import type { ModuleRunState } from '../../contracts/module-workload'
-import type { ModuleSummaryDto } from '$lib/server/db/module-hub.schema'
+import type { ModuleReceiptV1, ModuleRunState } from 'eigen-sdk/official/hub-kit'
+import type { ModuleSummaryDto } from './schema'
 
 /**
  * The module hub's vocabulary as the owner (and the owner's agent) reads it
@@ -8,8 +7,8 @@ import type { ModuleSummaryDto } from '$lib/server/db/module-hub.schema'
  * Contribute → Modules page shares it.
  */
 
-// Stored in the core's tables (src/lib/server/db/module-hub.schema.ts), so typed there.
-export type { HubFileDto, ModuleSummaryDto } from '$lib/server/db/module-hub.schema'
+// Stored in the module's tables (schema.ts), so typed there.
+export type { HubFileDto, ModuleSummaryDto } from './schema'
 
 export type HubModuleListItem = {
   installId: string

@@ -1,4 +1,4 @@
-import type { RequestHandler } from '$lib/module-kit/types'
+import type { RequestHandler } from 'eigen-sdk/official/hub-kit'
 import { liveModuleHubRuntime, moduleHubRoute } from '../../../../../../http'
 import { fetchModuleBundle } from '../../../../../../service'
 
