@@ -51,7 +51,7 @@ describe('module_hub.* tools', () => {
     })
   })
 
-  it('are what the registry takes: the manifest's tools, in its namespace, activity and approval risk on the mutation', () => {
+  it('are what the registry takes: the manifest’s tools, in its namespace, activity and approval risk on the mutation', () => {
     const tools = unwired()
     expect(tools.map((t) => t.name)).toEqual(moduleHubManifest.tools)
     for (const t of tools) {
