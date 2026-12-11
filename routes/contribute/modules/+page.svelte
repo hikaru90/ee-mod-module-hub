@@ -1,11 +1,8 @@
 <script lang="ts">
-  import { enhance } from '$app/forms'
-  import PageFrame from '$lib/components/page/page-frame.svelte'
-  import PageHeader from '$lib/components/page/page-header.svelte'
-  import type { PageProps } from '$lib/module-kit/types'
   import type { actions, load } from './+page.server'
-  import { docTitle } from '$lib/shell/title'
-  import { m } from '$lib/paraglide/messages.js'
+  import { messageFns } from 'eigen-sdk/official'
+  import { docTitle, enhance, PageFrame, PageHeader, uiLocale, type PageProps } from 'eigen-sdk/official/ui'
+  import { moduleHubMessages } from '../../../messages'
 
   /**
    * Contribute → Modules (plan/phase-upgrades-u2.md §7): the module hub's
@@ -15,6 +12,9 @@
    * action (module_hub.summarize).
    */
   let { data, form }: PageProps<typeof load, typeof actions> = $props()
+
+  // The module's own strings (messages.ts), in the page's UI language.
+  const m = messageFns(moduleHubMessages, uiLocale)
 
   const short = (sha: string) => sha.slice(0, 12)
   const day = (iso: string) => iso.slice(0, 10)

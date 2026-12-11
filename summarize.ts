@@ -2,13 +2,7 @@ import type { BundleStorage } from './bundles'
 import type { HubModuleVersion, ModuleHubStore } from './store'
 import type { ModuleSummaryDto } from './types'
 import { z } from 'zod'
-import type { AiTaskId } from '$lib/ai-usage/tasks'
-import type { ChatMessage } from '$lib/server/llm/llm-client'
-import { assertOutputScript, outputLanguageInstruction } from '$lib/server/llm/output-language'
-import { parseLlmJsonPayload } from '$lib/server/memory/llm-json-content'
-import { extractChatContent } from '$lib/server/ontology/llm-json'
-import { BUNDLE_LOCKFILES, type BundleEntry } from '../../contracts/module-bundle'
-import { MODULE_MANIFEST_FILE } from '../../contracts/module-manifest'
+import { BUNDLE_LOCKFILES, MODULE_MANIFEST_FILE, type BundleEntry, type ChatMessage, type JsonChatInput, type ModuleLlm } from 'eigen-sdk/official'
 import { bundleEntries } from './service'
 
 /**
@@ -32,13 +26,8 @@ const outputSchema = z.strictObject({
   sends_out: z.string().trim().min(1).max(FIELD_MAX),
 })
 
-export type SummaryChat = (input: {
-  userId: string
-  messages: ChatMessage[]
-  temperature?: number
-  task: AiTaskId
-  responseFormat?: 'json_object'
-}) => Promise<unknown>
+/** The gateway's chat (ctx.llm.chat); `task` is the AI usage task `contribute.module_summary`. */
+export type SummaryChat = (input: JsonChatInput) => Promise<unknown>
 
 export type SummarizeDeps = {
   store: ModuleHubStore
@@ -48,6 +37,10 @@ export type SummarizeDeps = {
   runAsOwner: <T>(fn: (userId: string) => Promise<T>) => Promise<T>
   /** The language that person reads in (their preferred language); runs inside runAsOwner. */
   language: (userId: string) => Promise<string>
+  /** The gateway's instruction to write the whole text in that language (the host's). */
+  instruction: (language: string) => string
+  /** Refuses (throws) a text in a script the language is not written in (the gateway's check, ctx.llm). */
+  assertOutputScript: ModuleLlm['assertOutputScript']
   now: () => Date
 }
 
@@ -94,7 +87,8 @@ export function summarySource(version: Pick<HubModuleVersion, 'manifest'>, entri
   return out
 }
 
-export function buildSummaryMessages(version: Pick<HubModuleVersion, 'manifest'>, entries: readonly BundleEntry[], language: string): ChatMessage[] {
+/** `instruction`: the gateway's language instruction for the owner's language (SummarizeDeps.instruction). */
+export function buildSummaryMessages(version: Pick<HubModuleVersion, 'manifest'>, entries: readonly BundleEntry[], instruction: string): ChatMessage[] {
   const system = [
     'You describe an eigenEnterprise module for the owner of the module hub, who reviews modules that companies built and published as open source.',
     'Write three short plain paragraphs from the manifest and the source below:',
@@ -103,7 +97,7 @@ export function buildSummaryMessages(version: Pick<HubModuleVersion, 'manifest'>
     '"sends_out": what leaves the company through it (mail, messages, anything sent outside) — say so plainly when nothing does.',
     'Describe only what the manifest and the code show; never guess intent and never judge the authors.',
     'Return JSON only: { "does": "...", "touches": "...", "sends_out": "..." }, each at most 600 characters.',
-    outputLanguageInstruction(language),
+    instruction,
   ].join('\n')
   const source = summarySource(version, entries)
     .map((f) => `--- ${f.path}${f.cut ? ' (cut)' : ''}\n${f.text}`)
@@ -114,8 +108,31 @@ export function buildSummaryMessages(version: Pick<HubModuleVersion, 'manifest'>
   ]
 }
 
+/** The text of an OpenAI-shaped chat answer (`choices[0].message.content`); throws on any other shape. */
+function chatContent(response: unknown): string {
+  if (!response || typeof response !== 'object') throw new Error('LLM response is not an object')
+  const choices = (response as { choices?: unknown }).choices
+  if (!Array.isArray(choices) || choices.length === 0) throw new Error('LLM response has no choices')
+  const message = (choices[0] as { message?: unknown }).message
+  if (!message || typeof message !== 'object') throw new Error('LLM response has no message')
+  const content = (message as { content?: unknown }).content
+  if (typeof content !== 'string') throw new Error('LLM message content must be a string')
+  return content
+}
+
+/** The JSON of an answer, a markdown code fence around it removed (structure only). */
+function jsonPayload(content: string): unknown {
+  return JSON.parse(
+    content
+      .trim()
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/\s*```$/, '')
+      .trim(),
+  )
+}
+
 export function parseSummaryOutput(response: unknown): ModuleSummaryDto {
-  const parsed = outputSchema.safeParse(parseLlmJsonPayload(extractChatContent(response)))
+  const parsed = outputSchema.safeParse(jsonPayload(chatContent(response)))
   if (!parsed.success) throw new Error(`Summary output failed the schema: ${parsed.error.issues[0]?.message ?? 'invalid'}`)
   return { does: parsed.data.does, touches: parsed.data.touches, sendsOut: parsed.data.sends_out }
 }
@@ -126,7 +143,7 @@ export async function summarizeVersion(deps: SummarizeDeps, bundleSha256: string
   const summary = await deps.runAsOwner(async (userId) => {
     // Wish d0a0c775: the summary is asked in the owner's language, and a foreign script is refused loud.
     const language = await deps.language(userId)
-    const messages = buildSummaryMessages(version, entries, language)
+    const messages = buildSummaryMessages(version, entries, deps.instruction(language))
     const source = messages.map((m) => m.content).join('\n')
     let lastError = ''
     for (let attempt = 1; attempt <= SUMMARY_MAX_ATTEMPTS; attempt++) {
@@ -138,7 +155,7 @@ export async function summarizeVersion(deps: SummarizeDeps, bundleSha256: string
         lastError = err instanceof Error ? err.message : String(err)
         continue
       }
-      assertOutputScript(`${parsed.does}\n${parsed.touches}\n${parsed.sendsOut}`, { language, what: 'module summary', source })
+      deps.assertOutputScript(`${parsed.does}\n${parsed.touches}\n${parsed.sendsOut}`, { language, what: 'module summary', source })
       return parsed
     }
     throw new SummaryFailedError(`The module summary gave no valid answer in ${SUMMARY_MAX_ATTEMPTS} attempts: ${lastError}`)

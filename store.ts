@@ -1,6 +1,4 @@
-import type { ModuleManifestV1 } from '../../contracts/module-manifest'
-import type { ModuleReceiptV1 } from '../../contracts/module-receipt'
-import type { ModuleRunState } from '../../contracts/module-workload'
+import type { ModuleManifestV1, ModuleReceiptV1, ModuleRunState } from 'eigen-sdk/official'
 import type { HubFileDto, ModuleSummaryDto } from './types'
 
 /** One published version (hub_module_versions, migration 0180). */

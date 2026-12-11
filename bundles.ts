@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { sha256Hex } from '../../contracts/module-bundle'
+import { sha256Hex } from 'eigen-sdk/official'
 
 /**
  * Where the hub keeps every published bundle, by sha256

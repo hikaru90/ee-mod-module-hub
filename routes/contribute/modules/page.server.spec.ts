@@ -1,41 +1,55 @@
-import { describe, expect, it, vi } from 'vitest'
-import { InMemoryActivationStore } from '$lib/kernel/modules'
-import { KernelRegistry } from '$lib/kernel/registry'
-
-const { holder, roleMock } = vi.hoisted(() => ({
-  holder: { registry: null as unknown },
-  roleMock: vi.fn(async (): Promise<string | null> => 'admin'),
-}))
-
-vi.mock('$lib/server/auth/user-role', () => ({
-  getUserRole: roleMock,
-  kernelRolesFor: (role: string) => (role === 'owner' || role === 'admin' ? ['admin', 'member'] : ['member']),
-}))
-vi.mock('$lib/server/boot', () => ({ appKernel: async () => ({ registry: holder.registry }) }))
-
+import { beforeEach, describe, expect, it } from 'vitest'
+import { bindPageHost, type ToolDescriptor } from 'eigen-sdk/official'
+import { bindTestHost, TestToolError } from 'eigen-sdk/official/test-kernel'
 import { publishModule } from '../../../service'
 import { bundleOf, moduleHubFixture, publishBody } from '../../../test-fixtures'
 import { createModuleHubTools } from '../../../tools'
 import { actions, load } from './+page.server'
+
+/**
+ * The page host double: the signed-in member (owner/admin → admin + member roles, member → member) and a
+ * registry that refuses like the kernel's — module_inactive while the module is off, permission_denied
+ * for a role the tool does not allow — and otherwise runs the module's own tool.
+ */
+const host = { role: 'admin' as string | null, active: true, tools: new Map<string, ToolDescriptor>() }
+
+beforeEach(() => {
+  bindTestHost()
+  host.role = 'admin'
+  bindPageHost({
+    member: async (userId) => {
+      const role = host.role
+      if (!role) return null
+      const admin = role === 'owner' || role === 'admin'
+      return { id: userId, role: role as never, roles: admin ? ['admin', 'member'] : ['member'], admin }
+    },
+    run: async (name, input, call) => {
+      const tool = host.tools.get(name)
+      if (!tool) throw new TestToolError('not_found', `no tool ${name}`)
+      if (!host.active) throw new TestToolError('module_inactive', 'module-hub is off')
+      if (!(tool.permission.roles ?? []).some((r) => call.principal.roles.includes(r))) throw new TestToolError('permission_denied', `${name} is not allowed`)
+      return tool.handler(call, input)
+    },
+    errorReport: (err) => ({ error: String(err), agent: { attempted: 'test', nextSteps: [] } }),
+  })
+})
 
 async function wired(active = true) {
   const f = moduleHubFixture()
   const a = await f.registered()
   const b = bundleOf()
   await publishModule(f.deps, f.publishReq(a, publishBody(b)))
-  const activations = new InMemoryActivationStore()
-  await activations.set('module-hub', active)
-  const registry = new KernelRegistry({ activationStore: activations })
+  host.active = active
   const summarized: string[] = []
-  for (const t of createModuleHubTools({
-    deps: async () => f.deps,
-    summarize: async (sha) => {
-      summarized.push(sha)
-      return { does: 'Greets.', touches: 'Members.', sendsOut: 'Nothing.' }
-    },
-  }))
-    registry.register(t)
-  holder.registry = registry
+  host.tools = new Map(
+    createModuleHubTools({
+      deps: async () => f.deps,
+      summarize: async (sha) => {
+        summarized.push(sha)
+        return { does: 'Greets.', touches: 'Members.', sendsOut: 'Nothing.' }
+      },
+    }).map((t) => [t.name, t]),
+  )
   return { f, a, b, summarized }
 }
 
@@ -57,7 +71,7 @@ describe('/contribute/modules (a client of the module_hub.* tools)', () => {
     await wired(false)
     await expect(load(ev(''))).rejects.toMatchObject({ status: 404 })
     await wired()
-    roleMock.mockResolvedValueOnce('member')
+    host.role = 'member'
     await expect(load(ev(''))).rejects.toMatchObject({ status: 403 })
   })
 

@@ -1,19 +1,21 @@
-import type { HubModulePublishV1, HubProblem } from '../../src/lib/module-hub/contract'
 import { CORE_SCHEMA, load, YAMLException } from 'js-yaml'
-import { CORE_API_LOCK as lock } from '$lib/module-hub/core-api-lock'
-import { CORE_API_VERSION } from '../../contracts/core-api-version'
-import { DEPRECATIONS } from '../../contracts/deprecations'
-import { ModuleBundleError, readBundle, sha256Hex, type BundleEntry } from '../../contracts/module-bundle'
 import {
   canonicalManifestJson,
   manifestCatalogGaps,
+  ModuleBundleError,
   MODULE_MANIFEST_FILE,
+  readBundle,
   safeParseModuleManifest,
   satisfiesCoreApi,
+  scanSecrets,
+  sha256Hex,
+  type BundleEntry,
+  type HubModulePublishV1,
+  type HubProblem,
   type ManifestProblem,
+  type ModuleHubCatalog,
   type ModuleManifestV1,
-} from '../../contracts/module-manifest'
-import { scanSecrets } from '../../scripts/oss-operator-secret-keys.mjs'
+} from 'eigen-sdk/official'
 
 /**
  * The hub's six checks of a publish (plan/phase-upgrades-u2.md §6.2). Every
@@ -31,26 +33,12 @@ import { scanSecrets } from '../../scripts/oss-operator-secret-keys.mjs'
 
 export const LICENSE = 'Apache-2.0'
 
-/** What the hub offers a module: its lock, its core-api version and the deprecated items. */
-export type HubCatalog = {
-  coreApi: string
-  tools: ReadonlySet<string>
-  events: ReadonlySet<string>
-  slots: ReadonlySet<string>
-  /** Deprecated contract items in the deprecation notation (`tool:<name>`, `event:<type>`, `slot:<name>`). */
-  deprecated: ReadonlySet<string>
-}
-
-/** The hub's own catalog: contracts/core-api.lock.json, CORE_API_VERSION and DEPRECATIONS. */
-export function lockCatalog(): HubCatalog {
-  return {
-    coreApi: CORE_API_VERSION,
-    tools: new Set(lock.tools.map((t) => t.name)),
-    events: new Set(lock.events.map((e) => e.type)),
-    slots: new Set((lock.uiSlots as { name: string }[]).map((s) => s.name)),
-    deprecated: new Set(DEPRECATIONS.map((d) => d.item)),
-  }
-}
+/**
+ * What the hub offers a module: its lock, its core-api version and the deprecated items — the running
+ * core's (contracts/core-api.lock.json, CORE_API_VERSION, DEPRECATIONS), from the host
+ * (moduleHubServices(ctx).catalog()), so a hub box always checks against its own core.
+ */
+export type HubCatalog = ModuleHubCatalog
 
 export type CheckedPublish = {
   problems: HubProblem[]

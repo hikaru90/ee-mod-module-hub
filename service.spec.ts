@@ -1,12 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { TEST_ONLY_MODULE_HUB_PUBLIC_KEY_SPKI } from '../../contracts/fixtures/module-hub-test-key'
-import { BUNDLE_LIMITS, readBundle } from '../../contracts/module-bundle'
-import { manifestSha256 } from '../../contracts/module-manifest'
-import { verifyReceipt } from '../../contracts/module-receipt'
-import { MODULE_HUB_PATHS, type HubProblem } from '../../src/lib/module-hub/contract'
-import { lockCatalog } from './checks'
+import { BUNDLE_LIMITS, manifestSha256, MODULE_HUB_PATHS, readBundle, verifyReceipt, type HubProblem } from 'eigen-sdk/official'
+import { TEST_ONLY_MODULE_HUB_PUBLIC_KEY_SPKI } from 'eigen-sdk/official/test-kernel'
 import { fetchModuleBundle, getHubModule, getHubVersion, hubVersionFile, hubVersionTree, listHubModules, publishModule, reportModuleRun } from './service'
-import { bundleOf, COMMIT_A, COMMIT_B, helloFiles, helloYaml, moduleHubFixture, publishBody, renamedEntryBundle, withFile } from './test-fixtures'
+import { bundleOf, COMMIT_A, COMMIT_B, helloFiles, helloYaml, moduleHubFixture, publishBody, renamedEntryBundle, testCatalog, withFile } from './test-fixtures'
 
 // Planted values are built at runtime: this file is a tracked OSS file too.
 const PLANTED = ['sk', 'Zx9Yw8Vu7Ts6Rq5Po4Nm3Lk2'].join('-')
@@ -106,7 +102,7 @@ describe('publish (plan/phase-upgrades-u2.md §6.2)', () => {
   })
 
   it('lists deprecated uses on the receipt instead of refusing them', async () => {
-    const f = moduleHubFixture({ catalog: { ...lockCatalog(), deprecated: new Set(['tool:members.list']) } })
+    const f = moduleHubFixture({ catalog: { ...testCatalog(), deprecated: new Set(['tool:members.list']) } })
     const i = await f.registered()
     const out = await publishModule(f.deps, f.publishReq(i, publishBody(bundleOf())))
     expect(out.status).toBe(201)
