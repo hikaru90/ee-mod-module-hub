@@ -6,7 +6,8 @@
 // The island shims (`$app/*`, `$env/dynamic/public`) resolve to their implementations vendored with the
 // UI kit (vendor/eigen-sdk/official/ui/core/manifest.json `shims`), as the module build maps them.
 // Two projects: `unit` (`*.spec.ts`, node) and `components` (`*.svelte.spec.ts`, real Svelte in Chromium
-// via vitest-browser-svelte; `npx playwright install chromium` once).
+// via vitest-browser-svelte; `npx playwright install chromium` once; vitest.components-setup.ts gives each test
+// the island props hydrate would, eigen-sdk/official/ui/island-test).
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
@@ -46,7 +47,7 @@ export default defineConfig({
           name: 'components',
           include: ['**/*.svelte.spec.ts'],
           exclude,
-          setupFiles: ['vitest-browser-svelte'],
+          setupFiles: ['vitest-browser-svelte', './vitest.components-setup.ts'],
           browser: { enabled: true, headless: true, provider: playwright(), instances: [{ browser: 'chromium' }] },
         },
       },
