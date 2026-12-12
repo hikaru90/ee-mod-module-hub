@@ -1,0 +1,29 @@
+/* eslint-disable */
+import { getLocale, experimentalStaticLocale } from '../runtime.js';
+
+/** @typedef {import('../runtime.js').LocalizedString} LocalizedString */
+
+/** @typedef {{}} Org_Edit_SeatInputs */
+
+const en_org_edit_seat = /** @type {(inputs: Org_Edit_SeatInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Edit seat`)
+};
+
+const de_org_edit_seat = /** @type {(inputs: Org_Edit_SeatInputs) => LocalizedString} */ () => {
+	return /** @type {LocalizedString} */ (`Platz bearbeiten`)
+};
+
+/**
+* | output |
+* | --- |
+* | "Edit seat" |
+*
+* @param {Org_Edit_SeatInputs} inputs
+* @param {{ locale?: "en" | "de" }} options
+* @returns {LocalizedString}
+*/
+export const org_edit_seat = /** @type {((inputs?: Org_Edit_SeatInputs, options?: { locale?: "en" | "de" }) => LocalizedString) & import('../runtime.js').MessageMetadata<Org_Edit_SeatInputs, { locale?: "en" | "de" }, {}>} */ ((inputs = {}, options = {}) => {
+	const locale = experimentalStaticLocale ?? options.locale ?? getLocale()
+	if (locale === "de") return de_org_edit_seat(inputs)
+	return en_org_edit_seat(inputs)
+});

@@ -1,0 +1,12 @@
+{
+  "$comment": "The SvelteKit names a module island may import: the module build provides each one (scripts/module-build/rules.mjs CLIENT_SHIMS maps them to src/lib/module-kit/shims). Read by that build and by a module repo's scripts/check-imports.mjs (templates/module-repo) — the one list. Every other `$` import is the core's and refused.",
+  "shims": [
+    "$app/navigation",
+    "$app/forms",
+    "$app/state",
+    "$app/stores",
+    "$app/paths",
+    "$app/environment",
+    "$env/dynamic/public"
+  ]
+}

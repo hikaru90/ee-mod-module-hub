@@ -1,0 +1,10 @@
+// Published by the domains module (plan/phase-module-repos.md): its shell contribution — routes, icon,
+// blurb and events (contracts/sdk/official/shell.ts). Imports nothing; the SDK carries a byte copy in
+// contracts/sdk/official/published/domains/ (published.spec), and the core reads it from there.
+export const shell = {
+  module: 'domains',
+  routes: null,
+  icon: null,
+  blurb: null,
+  events: {}
+} as const

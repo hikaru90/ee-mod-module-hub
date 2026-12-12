@@ -1,0 +1,25 @@
+# The module's gate (plan/phase-module-repos.md §3): this module's checks and tests only, with no core
+# checkout. Imports (R1: SDK, own files, declared packages), types, unit tests against the vendored
+# test kernel. It never runs another module's tests.
+name: gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The SDK is vendored (not the template placeholder)
+        run: |
+          [ -f vendor/eigen-sdk/.sdk-commit ] || { echo "vendor/eigen-sdk has no .sdk-commit: run scripts/sdk-vendor.mjs from an eigen-enterprise checkout" >&2; exit 1; }
+      - run: npm ci --no-audit --no-fund --loglevel=error
+      # The `components` project runs *.svelte.spec.ts in real Chromium (vitest.config.ts).
+      - run: npx playwright install --with-deps chromium
+      - run: npm run gate

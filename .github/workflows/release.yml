@@ -1,0 +1,108 @@
+# Publishes this module's release on a v<version> tag (plan/phase-module-repos.md §2, D1, D2):
+# a GitHub Release in THIS repo with <id>-<version>.tar.gz, SHA256SUMS over it and SHA256SUMS.sig
+# (Ed25519, secret EE_RELEASE_SIGNING_KEY, verified against the key the core's ee/install.sh embeds).
+#
+# The bundle is built by the core's own build (scripts/module-release.sh → scripts/module-build/build.mjs
+# → scripts/module-release-pack.mjs), from the core commit the SDK was vendored from
+# (vendor/eigen-sdk/.sdk-commit), so the bundle carries that core's host surface. The core checkout is a
+# build tool only; the module's tests never use it (gate.yml).
+#
+# A box installs it with kernel.module_release_install; a core release ships it once modules.lock.json
+# pins <id> → { version, repo, sha256 } (scripts/modules-lock.mjs in the core).
+# Never the repo's "latest" release.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          path: module
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The tag is release.json's version
+        id: tag
+        working-directory: module
+        run: |
+          version=$(printf '%s' "$GITHUB_REF_NAME" | sed -n 's#^v\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)$#\1#p')
+          [ -n "$version" ] || { echo "tag $GITHUB_REF_NAME is not v<MAJOR.MINOR.PATCH>" >&2; exit 1; }
+          have=$(node -p "require('./release.json').version")
+          [ "$have" = "$version" ] || { echo "tag $GITHUB_REF_NAME does not match release.json version $have" >&2; exit 1; }
+          id=$(node -p "require('./release.json').id")
+          commit=$(cat vendor/eigen-sdk/.sdk-commit 2>/dev/null || true)
+          printf '%s' "$commit" | grep -Eq '^[0-9a-f]{40}$' || { echo "vendor/eigen-sdk/.sdk-commit is missing or not a 40-hex commit: run scripts/sdk-vendor.mjs from an eigen-enterprise checkout" >&2; exit 1; }
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "core=$commit" >> "$GITHUB_OUTPUT"
+      - name: The module's own gate passes before it is released
+        working-directory: module
+        run: npm ci --no-audit --no-fund --loglevel=error && npx playwright install --with-deps chromium && npm run gate
+      - name: Check out the core the SDK came from (build tool only)
+        uses: actions/checkout@v4
+        with:
+          repository: hikaru90/eigen-enterprise
+          ref: ${{ steps.tag.outputs.core }}
+          path: core
+          # The core repo is public: no token needed.
+      - name: Build the module release with the core's build
+        working-directory: core
+        env:
+          EE_BUILD_COMMIT: ${{ github.sha }}
+        run: |
+          npm ci --no-audit --no-fund --loglevel=error
+          bash scripts/module-release.sh "$GITHUB_WORKSPACE/module" --out "$GITHUB_WORKSPACE/dist/module-release"
+      - name: Sign the release (SHA256SUMS + Ed25519 SHA256SUMS.sig, verified by the box before it installs)
+        env:
+          EE_RELEASE_SIGNING_KEY: ${{ secrets.EE_RELEASE_SIGNING_KEY }}
+        run: |
+          [ -n "$EE_RELEASE_SIGNING_KEY" ] || { echo "the EE_RELEASE_SIGNING_KEY secret is not set — refusing to publish an unsigned module release" >&2; exit 1; }
+          key=$(mktemp) && trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$EE_RELEASE_SIGNING_KEY" > "$key"
+          out=dist/module-release
+          rm -f "$out/SHA256SUMS.sig"
+          openssl pkeyutl -sign -rawin -inkey "$key" -in "$out/SHA256SUMS" | openssl base64 -A > "$out/SHA256SUMS.sig"
+          # Verify with the key the installer trusts (the core's ee/install.sh), never one derived from the secret.
+          sed -n '/BEGIN RELEASE PUBLIC KEY/,/END RELEASE PUBLIC KEY/p' core/ee/install.sh | sed -n '/-----BEGIN PUBLIC KEY-----/,/-----END PUBLIC KEY-----/p' > release-public.pem
+          grep -q -- '-----BEGIN PUBLIC KEY-----' release-public.pem || { echo "core/ee/install.sh embeds no release public key" >&2; exit 1; }
+          openssl base64 -d -A < "$out/SHA256SUMS.sig" > sig.bin
+          openssl pkeyutl -verify -pubin -inkey release-public.pem -rawin -in "$out/SHA256SUMS" -sigfile sig.bin \
+            || { echo "the EE_RELEASE_SIGNING_KEY secret is not the release key embedded in ee/install.sh — refusing to publish a module release every box refuses" >&2; exit 1; }
+          (cd "$out" && sha256sum -c --quiet SHA256SUMS)
+          cat "$out/SHA256SUMS"
+      - name: Publish the GitHub Release (never "latest")
+        working-directory: module
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ steps.tag.outputs.id }}
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          prev=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude "$GITHUB_REF_NAME" HEAD 2>/dev/null || true)
+          tarball="$GITHUB_WORKSPACE/dist/module-release/$ID-$VERSION.tar.gz"
+          {
+            printf '# %s %s\n\n' "$ID" "$VERSION"
+            if [ -n "$prev" ]; then
+              printf 'Changes since %s:\n\n' "$prev"
+              git log --no-merges --format='- %s' "$prev..HEAD" | head -n 80
+            else
+              printf 'First release:\n\n'
+              git log --no-merges --format='- %s' HEAD | head -n 80
+            fi
+            printf '\nPin it in the core (modules.lock.json):\n\n```json\n"%s": { "version": "%s", "repo": "%s", "sha256": "%s" }\n```\n' \
+              "$ID" "$VERSION" "$GITHUB_REPOSITORY" "$(sha256sum "$tarball" | cut -d' ' -f1)"
+            printf '\nInstall on a server: `ee tool run kernel.module_release_install --input '"'"'{"id":"%s","version":"%s"}'"'"'`.\n' "$ID" "$VERSION"
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" "$GITHUB_WORKSPACE"/dist/module-release/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$ID $VERSION" \
+            --latest=false \
+            --notes-file notes.md

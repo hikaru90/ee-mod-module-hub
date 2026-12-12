@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM"],
+    "strict": true,
+    "noEmit": true,
+    "allowJs": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "types": ["node"],
+    "paths": {
+      "eigen-sdk": ["./vendor/eigen-sdk"],
+      "eigen-sdk/*": ["./vendor/eigen-sdk/*"],
+      "$app/navigation": ["./vendor/eigen-sdk/official/ui/core/src/lib/module-kit/shims/navigation.ts"],
+      "$app/forms": ["./vendor/eigen-sdk/official/ui/core/src/lib/module-kit/shims/forms.ts"],
+      "$app/state": ["./vendor/eigen-sdk/official/ui/core/src/lib/module-kit/shims/state.ts"],
+      "$app/stores": ["./vendor/eigen-sdk/official/ui/core/src/lib/module-kit/shims/stores.ts"],
+      "$app/paths": ["./vendor/eigen-sdk/official/ui/core/src/lib/module-kit/shims/paths.ts"],
+      "$app/environment": ["./vendor/eigen-sdk/official/ui/core/src/lib/module-kit/shims/environment.ts"],
+      "$env/dynamic/public": ["./vendor/eigen-sdk/official/ui/core/src/lib/module-kit/shims/env-public.ts"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.js", "**/*.svelte"],
+  "exclude": ["node_modules", "dist", ".core"]
+}
