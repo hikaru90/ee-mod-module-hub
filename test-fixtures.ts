@@ -9,8 +9,8 @@ import { memoryBundleStorage } from './bundles'
 import type { HubCatalog } from './checks'
 import { memoryModuleHubStore } from './memory-store'
 
-/** The contract's hello fixture module (contracts/fixtures/modules/hello). */
-export const HELLO_DIR = join(import.meta.dirname, '../../contracts/fixtures/modules/hello')
+/** The contract's hello fixture module (fixtures/modules/hello, copied from the core's contracts/fixtures). */
+export const HELLO_DIR = join(import.meta.dirname, 'fixtures/modules/hello')
 export const COMMIT_TIME = new Date('2026-11-24T09:00:00Z')
 export const COMMIT_A = 'a'.repeat(40)
 export const COMMIT_B = 'b'.repeat(40)
@@ -22,8 +22,8 @@ export function helloFiles(): BundleFile[] {
     .map((name) => ({ path: name, content: new Uint8Array(readFileSync(join(HELLO_DIR, name))) }))
 }
 
-/** The core's contract lock (contracts/core-api.lock.json), read as data like the hello fixture. */
-const LOCK_FILE = join(import.meta.dirname, '../../contracts/core-api.lock.json')
+/** The core's contract lock (fixtures/core-api.lock.json: core-api 1.0.0, the coreApi the vendored SDK pins), read as data like the hello fixture. */
+const LOCK_FILE = join(import.meta.dirname, 'fixtures/core-api.lock.json')
 
 /**
  * The catalog of the core these specs run against — what the host's catalog() gives a hub box: its
