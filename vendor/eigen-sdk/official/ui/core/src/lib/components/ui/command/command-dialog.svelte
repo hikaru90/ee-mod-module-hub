@@ -11,18 +11,14 @@
 		value = $bindable(""),
 		title = "Command Palette",
 		description = "Search for a command to run...",
-		showCloseButton = false,
-		portalProps,
 		children,
 		class: className,
 		...restProps
 	}: WithoutChildrenOrChild<DialogPrimitive.RootProps> &
 		WithoutChildrenOrChild<CommandPrimitive.RootProps> & {
-			portalProps?: DialogPrimitive.PortalProps;
 			children: Snippet;
 			title?: string;
 			description?: string;
-			showCloseButton?: boolean;
 			class?: string;
 		} = $props();
 </script>
@@ -34,8 +30,6 @@
 	</Dialog.Header>
 	<Dialog.Content
 		class={cn("rounded-none top-1/3 translate-y-0 overflow-hidden p-0", className)}
-		{showCloseButton}
-		{portalProps}
 	>
 		<Command {...restProps} bind:value bind:ref {children} />
 	</Dialog.Content>

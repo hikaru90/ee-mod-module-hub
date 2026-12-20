@@ -1,6 +1,6 @@
 {
   "$comment": "Written by the core's scripts/sdk-vendor.mjs: the core sources the UI kit reaches, copied with $lib rewritten to relative paths. Never edit; re-vendor.",
-  "commit": "c5a686966538bc706bbb413c2c760326fc6f6ba2",
+  "commit": "cf5fdd409af1d3e82f15e188fa2133ca01daf3f8",
   "files": [
     {
       "path": "official/ui/core/contracts/official-module.ts",
@@ -395,7 +395,7 @@
     {
       "path": "official/ui/core/src/lib/components/ui/command/command-dialog.svelte",
       "source": "src/lib/components/ui/command/command-dialog.svelte",
-      "sha256": "dc0a6b71d83bec5dd40898c153751470ec609717392908968923e00eef62df97"
+      "sha256": "1fda3c986a0d0d2186c02d73ede46af2cde5c462941faf258637ec436deef07b"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/command/command-empty.svelte",
@@ -410,7 +410,7 @@
     {
       "path": "official/ui/core/src/lib/components/ui/command/command-input.svelte",
       "source": "src/lib/components/ui/command/command-input.svelte",
-      "sha256": "9b460aa952d84b09face742ccd7e0b657ef32cb5bda9ea9de00e1fe255199d0f"
+      "sha256": "22912a2f093a58c70e662133b8b2c2645ebb55f7d8b88e1c4b77c9540cc9484d"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/command/command-item.svelte",
