@@ -19,8 +19,16 @@ export type { RecapInbox, RecapInboxItem } from './published/recap/ports'
 
 // Appended (repos on the SDK): the GitHub repos module's port `repos.connected` (the orchestrator reads it).
 export type { ConnectedRepoBrief, ReposConnectedPort } from './published/repos/ports'
-export type { ContactsVocabulary, ContactVocabularyEntry } from './published/contacts/ports'
-export type { ContributeInstallIdentity, ContributeInstallKey, InstallTraceHub } from './published/contribute/ports'
+export type {
+  ContactsSync,
+  ContactsSyncChannelType,
+  ContactsSyncCursor,
+  ContactsSyncEntry,
+  ContactsSyncPatch,
+  ContactsVocabulary,
+  ContactVocabularyEntry,
+} from './published/contacts/ports'
+export type { ContributeInstallIdentity, ContributeInstallKey } from './published/contribute/ports'
 // Appended (calendar on the SDK): the types of calendar's ports.
 export type {
   CalendarActiveBookingPage,

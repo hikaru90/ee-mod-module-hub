@@ -9,6 +9,7 @@ import { shell as contactsShell } from './contacts/shell'
 import { shell as contributeShell } from './contribute/shell'
 import { shell as contributeHubShell } from './contribute-hub/shell'
 import { shell as coworkersShell } from './coworkers/shell'
+import { shell as crmShell } from './crm/shell'
 import { shell as demoShell } from './demo/shell'
 import { shell as domainsShell } from './domains/shell'
 import { shell as driveShell } from './drive/shell'
@@ -17,6 +18,7 @@ import { shell as moduleHubShell } from './module-hub/shell'
 import { shell as recapShell } from './recap/shell'
 import { shell as reposShell } from './repos/shell'
 import { shell as searchConsoleShell } from './search-console/shell'
+import { shell as supportShell } from './support/shell'
 import { shell as traceHubShell } from './trace-hub/shell'
 import { shell as tracesShell } from './traces/shell'
 import { shell as websiteShell } from './website/shell'
@@ -40,6 +42,7 @@ export const PUBLISHED_SHELL = [
   contributeShell,
   contributeHubShell,
   coworkersShell,
+  crmShell,
   demoShell,
   domainsShell,
   driveShell,
@@ -48,6 +51,7 @@ export const PUBLISHED_SHELL = [
   recapShell,
   reposShell,
   searchConsoleShell,
+  supportShell,
   traceHubShell,
   tracesShell,
   websiteShell,

@@ -34,5 +34,5 @@
 </script>
 
 <ErrorNotice class={className} {testid} error={m.ui_app_updated()} {attempted}>
-  <Button size="sm" variant="outline" onclick={() => reload()}>{m.ui_reload()}</Button>
+  <Button variant="outline" onclick={() => reload()}>{m.ui_reload()}</Button>
 </ErrorNotice>

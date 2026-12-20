@@ -1,6 +1,7 @@
 import type { AiBilling } from './billing'
 import { formatAiEur } from './billing'
 import { formatAiUsd } from './format'
+import { m } from '../paraglide/messages.js'
 
 /** Usage periods and the shown amount, kit-safe (no overview catalog); view.ts re-exports them. */
 
@@ -17,8 +18,16 @@ export type AiUsagePeriod = (typeof AI_USAGE_PERIODS)[number]['id']
 
 /** The pill's text: the period it spans (Contribute f3d03bd0), and on the hosted plan that it is the invoiced window (Contribute cfc2df03). */
 export function periodLabel(period: AiUsagePeriod, billing: AiBilling | null): string {
-  const label = AI_USAGE_PERIODS.find((p) => p.id === period)!.label
-  return billing === null ? label : `${label} (invoiced)`
+  const label = PERIOD_LABELS[period]()
+  return billing === null ? label : m.ai_usage_period_invoiced({ period: label })
+}
+
+/** The periods' names in the reader's language (AI_USAGE_PERIODS keeps the English). */
+const PERIOD_LABELS: Readonly<Record<AiUsagePeriod, () => string>> = {
+  '7': () => m.ai_usage_period_7(),
+  '30': () => m.ai_usage_period_30(),
+  '90': () => m.ai_usage_period_90(),
+  all: () => m.ai_usage_period_all(),
 }
 
 /**

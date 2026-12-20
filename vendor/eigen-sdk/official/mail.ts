@@ -125,4 +125,30 @@ export type PersonalMail = {
     userId: string,
     mail: PersonalInvitation,
   ): Promise<{ sent: true } | { sent: false; reason: string }>
+  // ── Appended (calls on the SDK, coreApi 1.7.0; wish 69d2a3f1) ──
+  /**
+   * The person's own personal mailbox — the one they send from by default; null when they have
+   * none, or it is disabled (nothing can be sent from it).
+   */
+  ownMailbox(userId: string): Promise<{ id: string; address: string } | null>
+  /**
+   * Sends a mail from a mailbox the person may send from (they read it and it is not disabled —
+   * the Inbox's own rule), exactly like a mail they send from the Inbox: the sender check,
+   * suppression and reputation of the mail service apply, and a read copy is filed in Sent (its own
+   * thread). `messageId` is that Sent copy's id (where Email opens it). A refusal of the mail
+   * service (not their mailbox, disabled, an invalid or suppressed address, an unverified domain,
+   * mail not set up …) is `{ sent: false, reason }`; anything else throws.
+   */
+  send(userId: string, mail: PersonalMailSend): Promise<{ sent: true; messageId: string } | { sent: false; reason: string }>
+}
+
+/** A mail an official module sends from a person's mailbox (PersonalMail.send). */
+export type PersonalMailSend = {
+  mailboxId: string
+  to: MailPersonRef[]
+  subject: string
+  text: string
+  html: string
+  /** One address; left out: replies go to the mailbox. */
+  replyTo?: string
 }

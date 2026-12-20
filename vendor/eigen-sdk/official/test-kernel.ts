@@ -1,7 +1,8 @@
 import type { ModuleData } from './data'
+import { moduleServicePrincipal, type ModuleDeliveredEvent } from './events'
 import { bindOfficialHost } from './host'
 import type { ModuleLlm } from './llm'
-import type { OfficialModuleContext } from './module'
+import type { OfficialModuleContext, RegistryCall } from './module'
 import type { ModulePeople } from './people'
 import type { ModulePush } from './push'
 import type { ToolContext, ToolPrincipal } from './tools'
@@ -693,4 +694,474 @@ function testCauseChain(err: Error): string {
     cur = cur.cause
   }
   return parts.join(' ← ')
+}
+
+// ── CRM groundwork (appended): an in-memory interaction ledger ────────────────────────────────────
+import {
+  INTERACTION_SUMMARY_MAX_KEYS,
+  INTERACTION_SUMMARY_MAX_TERMS,
+  parseInteractionReport,
+  normalizeInteractionAddress,
+  type HostInteractions,
+  type Interaction,
+  type InteractionKeySummary,
+  type InteractionsBackfill,
+  type InteractionSummary,
+} from './interactions'
+import { domainToUnicode } from 'node:url'
+
+/**
+ * An in-memory interaction ledger (the semantics of $lib/server/interactions): reports are validated
+ * and upserted per (module, sourceId), an opted-out member's are skipped, `list` pages newest first,
+ * `summary` counts exchanges as the core does. `optOut(userId)` stands in for the member's switch;
+ * `recorded` holds the ids a live ledger would have emitted `interactions.recorded` for (none for a backfill's).
+ */
+export function memoryInteractions(options: {
+  /** The SDK's `normalizeDomain` (`eigen-sdk/official/hostname`, needs `tldts`): needed only to ask `summaryOf` by domain. */
+  normalizeDomain?: (value: string) => string
+} = {}): HostInteractions & {
+  rows: Map<string, Interaction>
+  optedOut: Set<string>
+  recorded: string[]
+  backfills: Map<string, InteractionsBackfill>
+  optOut(userId: string): void
+} {
+  const rows = new Map<string, Interaction>()
+  const optedOut = new Set<string>()
+  const recorded: string[] = []
+  const backfills = new Map<string, InteractionsBackfill>()
+  let seq = 0
+  const key = (moduleId: string, sourceId: string) => `${moduleId}\u0000${sourceId}`
+  const touches = (i: Interaction, wanted: Set<string>) => i.participants.some((p) => wanted.has(p.address))
+  const newestFirst = (a: Interaction, b: Interaction) => b.occurredAt.getTime() - a.occurredAt.getTime() || b.id.localeCompare(a.id)
+  const addressesOf = (list: string[]) => new Set(list.map((a) => normalizeInteractionAddress(a)).filter((a): a is string => a !== null))
+  return {
+    rows,
+    optedOut,
+    recorded,
+    backfills,
+    optOut(userId) {
+      optedOut.add(userId)
+      for (const [k, r] of rows) if (r.memberUserId === userId) rows.delete(k)
+    },
+    async report(moduleId, reports, options) {
+      const list = (Array.isArray(reports) ? reports : [reports]).map(parseInteractionReport)
+      let stored = 0
+      let skipped = 0
+      for (const r of list) {
+        if (r.memberUserId !== null && optedOut.has(r.memberUserId)) {
+          skipped++
+          continue
+        }
+        const k = key(moduleId, r.sourceId)
+        const held = rows.get(k)
+        const id = held?.id ?? `interaction-${String(++seq).padStart(6, '0')}`
+        rows.set(k, { id, sourceModule: moduleId, ...r, participants: r.participants.map((p) => ({ ...p })) })
+        if (!held && options?.backfill !== true) recorded.push(id)
+        stored++
+      }
+      return { stored, skipped }
+    },
+    async withdraw(moduleId, sourceIds) {
+      let removed = 0
+      for (const id of typeof sourceIds === 'string' ? [sourceIds] : sourceIds) if (rows.delete(key(moduleId, id))) removed++
+      return { removed }
+    },
+    provideBackfill(moduleId, backfill) {
+      if (backfills.has(moduleId)) throw new Error(`module ${moduleId} already provides an interactions backfill`)
+      backfills.set(moduleId, backfill)
+      return () => {
+        if (backfills.get(moduleId) === backfill) backfills.delete(moduleId)
+      }
+    },
+    async list(q) {
+      const wanted = addressesOf(q.addresses)
+      const limit = q.limit ?? 50
+      const all = [...rows.values()]
+        .filter((i) => touches(i, wanted))
+        .filter((i) => !q.kinds || q.kinds.includes(i.sourceKind))
+        .filter((i) => !q.since || i.occurredAt >= q.since)
+        .filter((i) => !q.until || i.occurredAt < q.until)
+        .sort(newestFirst)
+      const start = q.cursor ? all.findIndex((i) => i.id === q.cursor) + 1 : 0
+      const items = all.slice(start, start + limit)
+      return { items, next: start + limit < all.length ? (items.at(-1)?.id ?? null) : null }
+    },
+    async summary(addresses, now = new Date()) {
+      return [...addressesOf(addresses)].map((address): InteractionSummary => ({
+        address,
+        ...aggregate([...rows.values()].filter((i) => i.participants.some((p) => p.address === address)), now),
+      }))
+    },
+    async summaryOf(keys, now = new Date()) {
+      if (keys.length === 0) throw new Error('Name at least one key.')
+      if (keys.length > INTERACTION_SUMMARY_MAX_KEYS) throw new Error(`At most ${INTERACTION_SUMMARY_MAX_KEYS} keys at once.`)
+      const seen = new Set<string>()
+      let terms = 0
+      const checked = keys.map((k) => {
+        if (k.key.length === 0 || k.key.length > 200) throw new Error('Every key is 1–200 characters.')
+        if (seen.has(k.key)) throw new Error(`The key "${k.key}" is asked twice.`)
+        seen.add(k.key)
+        const addresses = new Set<string>()
+        for (const a of k.addresses ?? []) {
+          const n = normalizeInteractionAddress(a)
+          if (n === null) throw new Error(`"${a}" is not an email address.`)
+          addresses.add(n)
+        }
+        const domains = new Set<string>()
+        for (const d of k.domains ?? []) {
+          if (!options.normalizeDomain) throw new Error('memoryInteractions: pass { normalizeDomain } (eigen-sdk/official/hostname) to ask summaryOf by domain')
+          const n = options.normalizeDomain(d)
+          if (isFreeMailDomain(n)) throw new Error(`${n} is a free-mail domain: it never identifies an organisation.`)
+          domains.add(n)
+        }
+        if (addresses.size + domains.size === 0) throw new Error(`The key "${k.key}" names no address and no domain.`)
+        terms += addresses.size + domains.size
+        if (terms > INTERACTION_SUMMARY_MAX_TERMS) throw new Error(`At most ${INTERACTION_SUMMARY_MAX_TERMS} addresses and domains at once.`)
+        return { key: k.key, addresses, domains: [...domains].flatMap((d) => [d, domainToUnicode(d)].filter((h) => h.length > 0)) }
+      })
+      const hostOf = (address: string) => address.slice(address.lastIndexOf('@') + 1)
+      const matches = (c: (typeof checked)[number], address: string) =>
+        c.addresses.has(address) || c.domains.some((d) => hostOf(address) === d || hostOf(address).endsWith(`.${d}`))
+      return checked.map((c): InteractionKeySummary => ({
+        key: c.key,
+        ...aggregate([...rows.values()].filter((i) => i.participants.some((p) => matches(c, p.address))), now),
+      }))
+    },
+    async isOptedOut(userId) {
+      return optedOut.has(userId)
+    },
+  }
+  /** The summary columns of these interactions at `now` (exchanges counted once; members once per member). */
+  function aggregate(mine: Interaction[], now: Date): Omit<InteractionSummary, 'address'> {
+    const day = 86_400_000
+    const past = mine.filter((i) => i.occurredAt <= now)
+    const exchange = (i: Interaction) => (i.exchangeId === null ? i.id : `${i.sourceKind}:${i.exchangeId}`)
+    const distinct = (list: Interaction[]) => new Set(list.map(exchange)).size
+    const future = mine.filter((i) => i.occurredAt > now && i.sourceKind === 'meeting').sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime())
+    const byMember = new Map<string, Interaction[]>()
+    for (const i of past) if (i.memberUserId) byMember.set(i.memberUserId, [...(byMember.get(i.memberUserId) ?? []), i])
+    return {
+      lastInteractionAt: past.sort(newestFirst)[0]?.occurredAt ?? null,
+      nextMeetingAt: future[0]?.occurredAt ?? null,
+      last30Days: distinct(past.filter((i) => i.occurredAt.getTime() > now.getTime() - 30 * day)),
+      last90Days: distinct(past.filter((i) => i.occurredAt.getTime() > now.getTime() - 90 * day)),
+      inbound: distinct(past.filter((i) => i.direction === 'inbound')),
+      outbound: distinct(past.filter((i) => i.direction === 'outbound')),
+      internal: distinct(past.filter((i) => i.direction === 'internal')),
+      meetings: distinct(past.filter((i) => i.direction === 'meeting')),
+      members: [...byMember]
+        .map(([memberUserId, list]) => ({ memberUserId, count: distinct(list), lastAt: list.sort(newestFirst)[0]!.occurredAt }))
+        .sort((a, b) => b.count - a.count || b.lastAt.getTime() - a.lastAt.getTime() || a.memberUserId.localeCompare(b.memberUserId)),
+    }
+  }
+}
+
+// ── appended (CRM groundwork): driving an event subscription in a module's own spec ─────────────
+
+/**
+ * Calls the module's handler for `event.type` as the host does (the delivered envelope, the
+ * context, the module's own call), so a spec can drive `definition.events` directly. Throws when
+ * the definition does not subscribe to the type.
+ */
+export async function deliverTestEvent<Ctx extends OfficialModuleContext>(
+  definition: { events?: Record<string, (event: ModuleDeliveredEvent, ctx: Ctx, call: RegistryCall) => void | Promise<void>> },
+  ctx: Ctx,
+  event: Partial<ModuleDeliveredEvent> & { type: string; payload: unknown },
+): Promise<void> {
+  const handler = definition.events?.[event.type]
+  if (!handler) throw new Error(`deliverTestEvent: module ${ctx.moduleId} does not subscribe to ${event.type}`)
+  const delivered: ModuleDeliveredEvent = {
+    id: event.id ?? '00000000-0000-4000-8000-000000000001',
+    ts: event.ts ?? new Date().toISOString(),
+    type: event.type,
+    principalId: event.principalId ?? null,
+    source: event.source ?? null,
+    payload: event.payload,
+  }
+  await handler(delivered, ctx, { principal: moduleServicePrincipal(ctx.moduleId), requestId: `event:${delivered.id}:1` })
+}
+
+// ── CRM (appended, coreApi 1.6.0): an in-memory company brain's entity identifiers ───────────────
+import {
+  BRAIN_ENSURABLE_KINDS,
+  BRAIN_ENSURE_MAX_IDENTIFIERS,
+  BRAIN_ENSURE_TEXT_MAX,
+  BRAIN_IDENTIFIER_ENTITY_KIND,
+  BrainEntityConflictError,
+  isBrainIdentifierKind,
+  isFreeMailDomain,
+  normalizeEmailAddress,
+  type BrainEnsuredEntity,
+  type BrainEntityIdentifier,
+  type BrainEntityRef,
+  type BrainIdentifierKind,
+  type HostBrainEntities,
+} from './brain-intake'
+
+/** One entity of memoryBrainEntities. */
+export type MemoryBrainEntity = { id: string; kind: string; label: string; memberUserId: string | null; canonicalKey: string; mentions: number }
+
+/**
+ * An in-memory `ctx.brainEntities` (the semantics of $lib/server/brain/graph/identifiers.ts and
+ * ensure.ts): one identifier keys one entity; an address keys a person, a domain an organisation; a
+ * free-mail domain is refused; `ensure` finds by identifier (a member's address: the member's entity),
+ * else by its structural key, else creates — and refuses identifiers that key two entities with
+ * BrainEntityConflictError. `normalizeDomain` is the SDK's (`eigen-sdk/official/hostname`, which needs
+ * `tldts`; the test kernel does not import it). `add` seeds an entity as the brain's intake would have.
+ */
+export function memoryBrainEntities(options: {
+  normalizeDomain: (value: string) => string
+  /** Human members (their sign-in address keys their person entity). */
+  members?: ReadonlyArray<{ userId: string; name: string; email: string }>
+}): HostBrainEntities & {
+  entities: Map<string, MemoryBrainEntity>
+  /** `<kind>:<value>` → the identifier (with its entity id). */
+  identifiers: Map<string, BrainEntityIdentifier & { entityId: string }>
+  add(entity: { kind: string; label: string; memberUserId?: string | null; identifiers?: Array<{ kind: BrainIdentifierKind; value: string }> }): MemoryBrainEntity
+} {
+  const entities = new Map<string, MemoryBrainEntity>()
+  const identifiers = new Map<string, BrainEntityIdentifier & { entityId: string }>()
+  let seq = 0
+  const lookup = (kind: BrainIdentifierKind, value: string) => (kind === 'email' ? normalizeEmailAddress(value) : options.normalizeDomain(value))
+  const stored = (kind: BrainIdentifierKind, value: string) => {
+    const v = lookup(kind, value)
+    if (kind === 'domain' && isFreeMailDomain(v)) throw new Error(`${v} is a free-mail domain: it never identifies an organisation.`)
+    return v
+  }
+  const idsOf = (entityId: string): BrainEntityIdentifier[] =>
+    [...identifiers.values()]
+      .filter((i) => i.entityId === entityId)
+      .sort((a, b) => a.kind.localeCompare(b.kind) || a.value.localeCompare(b.value))
+      .map(({ entityId: _e, ...i }) => i)
+  const holder = (kind: BrainIdentifierKind, value: string) => {
+    const held = identifiers.get(`${kind}:${value}`)
+    return held ? entities.get(held.entityId)! : null
+  }
+  const keep = (entityId: string, kind: BrainIdentifierKind, value: string, source: string, addedBy: string | null) => {
+    const row = { entityId, kind, value, source, addedBy, createdAt: new Date().toISOString() }
+    identifiers.set(`${kind}:${value}`, row)
+    return row
+  }
+  const create = (e: { kind: string; label: string; memberUserId: string | null; canonicalKey: string }) => {
+    const entity: MemoryBrainEntity = { id: `entity-${String(++seq).padStart(6, '0')}`, mentions: 0, ...e }
+    entities.set(entity.id, entity)
+    return entity
+  }
+  const ref = (e: MemoryBrainEntity): BrainEntityRef => ({ id: e.id, kind: e.kind, label: e.label, memberUserId: e.memberUserId, mentions: e.mentions, identifiers: idsOf(e.id) })
+  const memberEntity = (m: { userId: string; name: string; email: string }) => {
+    const found = [...entities.values()].find((e) => e.memberUserId === m.userId)
+    if (found) return found
+    const entity = create({ kind: 'person', label: /[\p{L}\p{N}]/u.test(m.name) ? m.name : m.email, memberUserId: m.userId, canonicalKey: `member:${m.userId}` })
+    const address = normalizeEmailAddress(m.email)
+    if (!identifiers.has(`email:${address}`)) keep(entity.id, 'email', address, 'member', null)
+    return entity
+  }
+  return {
+    entities,
+    identifiers,
+    add(e) {
+      const entity = create({ kind: e.kind, label: e.label, memberUserId: e.memberUserId ?? null, canonicalKey: `seed:${seq + 1}` })
+      for (const id of e.identifiers ?? []) {
+        const value = stored(id.kind, id.value)
+        if (identifiers.has(`${id.kind}:${value}`)) throw new Error(`memoryBrainEntities.add: the ${id.kind} ${value} keys another entity already`)
+        keep(entity.id, id.kind, value, 'intake', null)
+      }
+      return entity
+    },
+    async entityByIdentifier(_readerId, kind, value) {
+      const e = holder(kind, lookup(kind, value))
+      return e ? ref(e) : null
+    },
+    async attachIdentifier(moduleId, entityId, kind, value, opts) {
+      const v = stored(kind, value)
+      const entity = entities.get(entityId)
+      if (!entity) throw new Error(`No company-brain entity ${entityId}`)
+      const takes = BRAIN_IDENTIFIER_ENTITY_KIND[kind]
+      if (entity.kind !== takes) throw new Error(`A ${kind} keys a ${takes}, and "${entity.label}" is a ${entity.kind}.`)
+      const held = identifiers.get(`${kind}:${v}`)
+      if (held && held.entityId !== entityId) {
+        const err = new Error(`The ${kind} ${v} already belongs to "${entities.get(held.entityId)?.label}" (${held.entityId}).`)
+        err.name = 'IdentifierTakenError'
+        throw err
+      }
+      const { entityId: _e, ...row } = held ?? keep(entityId, kind, v, `module:${moduleId}`, opts.by)
+      return row
+    },
+    async ensure(moduleId, input, opts): Promise<BrainEnsuredEntity> {
+      if (!(BRAIN_ENSURABLE_KINDS as readonly string[]).includes(input.kind)) throw new Error(`A module ensures a ${BRAIN_ENSURABLE_KINDS.join(', ')}; not "${String(input.kind)}".`)
+      const label = input.label.trim()
+      if (label.length === 0 || label.length > BRAIN_ENSURE_TEXT_MAX || !/[\p{L}\p{N}]/u.test(label)) throw new Error(`An entity's label is 1–${BRAIN_ENSURE_TEXT_MAX} characters with a letter or digit.`)
+      let canonicalKey: string
+      const wanted = new Map<string, { kind: BrainIdentifierKind; value: string }>()
+      if (input.kind === 'deal') {
+        if (input.identifiers.length > 0) throw new Error('No identifier keys a deal: give its `ref` (your own id of it) and no identifiers.')
+        const r = (input.ref ?? '').trim()
+        if (r.length === 0 || r.length > BRAIN_ENSURE_TEXT_MAX) throw new Error(`A deal needs its \`ref\` (1–${BRAIN_ENSURE_TEXT_MAX} characters): your own id of it.`)
+        canonicalKey = `module:${moduleId}:${r}`
+      } else {
+        if (input.ref !== undefined) throw new Error(`A ${input.kind} is keyed by its identifiers; \`ref\` is for a deal only.`)
+        if (input.identifiers.length === 0 || input.identifiers.length > BRAIN_ENSURE_MAX_IDENTIFIERS) throw new Error(`A ${input.kind} needs 1–${BRAIN_ENSURE_MAX_IDENTIFIERS} identifiers.`)
+        for (const id of input.identifiers) {
+          if (!isBrainIdentifierKind(id.kind)) throw new Error(`An identifier is a domain or an email; not ${JSON.stringify(id.kind)}.`)
+          if (BRAIN_IDENTIFIER_ENTITY_KIND[id.kind] !== input.kind) throw new Error(`A ${id.kind} keys the ${BRAIN_IDENTIFIER_ENTITY_KIND[id.kind]} kind, not ${input.kind}.`)
+          const value = stored(id.kind, id.value)
+          wanted.set(`${id.kind}:${value}`, { kind: id.kind, value })
+        }
+        const first = [...wanted.values()].sort((a, b) => a.kind.localeCompare(b.kind) || a.value.localeCompare(b.value))[0]!
+        canonicalKey = `${first.kind}:${first.value}`
+      }
+      if (input.kind === 'person')
+        for (const id of wanted.values()) {
+          const member = options.members?.find((m) => normalizeEmailAddress(m.email) === id.value)
+          if (member) memberEntity(member)
+        }
+      const holders = [...wanted.values()].flatMap((id) => {
+        const e = holder(id.kind, id.value)
+        return e ? [{ kind: id.kind, value: id.value, entityId: e.id, label: e.label }] : []
+      })
+      if (new Set(holders.map((h) => h.entityId)).size > 1) throw new BrainEntityConflictError(holders)
+      const entity =
+        (holders[0] ? entities.get(holders[0].entityId)! : null) ??
+        [...entities.values()].find((e) => e.kind === input.kind && e.canonicalKey === canonicalKey) ??
+        create({ kind: input.kind, label, memberUserId: null, canonicalKey })
+      for (const id of wanted.values()) if (!identifiers.has(`${id.kind}:${id.value}`)) keep(entity.id, id.kind, id.value, `module:${moduleId}`, opts.by)
+      return { id: entity.id, kind: input.kind, label: entity.label, memberUserId: entity.memberUserId, identifiers: idsOf(entity.id) }
+    },
+  }
+}
+
+// ── calls on the SDK (appended, coreApi 1.7.0): bell notices (ctx.notifications) ──────────────────
+import type { HostNotifications, ModuleNoticeInput } from './notifications'
+
+/**
+ * In-memory bell notices (the semantics of $lib/server/notifications/module-notices): one per
+ * module, person and key; `notices` lists what was added, `pushed` the inbox keys a live host would
+ * have pushed (only newly added ones). Missing key/title or an href that is no app path throws.
+ */
+export function memoryNotifications(): HostNotifications & {
+  notices: Array<{ moduleId: string; personId: string } & ModuleNoticeInput>
+  pushed: string[]
+} {
+  const notices: Array<{ moduleId: string; personId: string } & ModuleNoticeInput> = []
+  const pushed: string[] = []
+  return {
+    notices,
+    pushed,
+    async notify(moduleId, personId, notice) {
+      if (!personId || !notice.key?.trim() || !notice.title?.trim()) throw new Error(`module ${moduleId}: notify needs a person, a key and a title`)
+      if (!notice.href.startsWith('/') || notice.href.startsWith('//')) throw new Error(`module ${moduleId}: notify: href must be a path in the app`)
+      const key = notice.key.trim()
+      if (notices.some((n) => n.moduleId === moduleId && n.personId === personId && n.key === key)) return { added: false }
+      notices.push({ moduleId, personId, ...notice, key })
+      pushed.push(`module:${moduleId}:${key}`)
+      return { added: true }
+    },
+  }
+}
+
+// ── CRM C5 (appended, coreApi 1.10.0): Email's audience in memory (ctx.emailAudience) ──────────────
+import type { EmailAudienceContact, EmailAudienceCursor, EmailAudienceList, ModuleEmailAudience } from './email-audience'
+
+/** An ISO time as microseconds since the epoch (Postgres' precision: digits past the millisecond count too). */
+function isoMicros(iso: string): number {
+  const ms = Date.parse(iso)
+  if (Number.isNaN(ms)) throw new TypeError(`memoryEmailAudience: not an ISO 8601 time: ${iso}`)
+  const fraction = /\.(\d+)/.exec(iso)?.[1] ?? ''
+  const micros = fraction.length > 3 ? Number(fraction.slice(3, 6).padEnd(3, '0')) : 0
+  // Exact as a number: microseconds since 1970 stay far below 2^53.
+  return ms * 1000 + micros
+}
+
+/**
+ * Email's audience in memory (the semantics of the core's email/platform/audience-read): `lists()`
+ * by name with each list's size, `changedSince` by (updatedAt, id) after the cursor, oldest first,
+ * a limit outside 1–500 throws. `put(contact)` adds or changes a contact the way Email would
+ * (updatedAt moves to a later time unless given), `remove(id)` deletes one, `addList` adds a list.
+ */
+export function memoryEmailAudience(seed: { lists?: Array<{ id: string; name: string }>; contacts?: EmailAudienceContact[] } = {}): ModuleEmailAudience & {
+  addList(list: { id: string; name: string }): void
+  put(contact: Omit<EmailAudienceContact, 'updatedAt'> & { updatedAt?: string }): EmailAudienceContact
+  remove(id: string): void
+} {
+  const lists = new Map<string, { id: string; name: string }>()
+  const contacts = new Map<string, EmailAudienceContact>()
+  let clock = Date.parse('2026-01-01T00:00:00.000Z')
+  for (const l of seed.lists ?? []) lists.set(l.id, { ...l })
+  for (const c of seed.contacts ?? []) {
+    if (!lists.has(c.listId)) throw new Error(`memoryEmailAudience: contact ${c.id} is on list ${c.listId}, which the seed does not have`)
+    contacts.set(c.id, { ...c })
+    clock = Math.max(clock, Date.parse(c.updatedAt))
+  }
+  const order = (a: EmailAudienceContact, b: EmailAudienceContact) => {
+    const d = isoMicros(a.updatedAt) - isoMicros(b.updatedAt)
+    return d < 0 ? -1 : d > 0 ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0
+  }
+  const after = (c: EmailAudienceContact, cursor: EmailAudienceCursor) => order(c, { ...c, updatedAt: cursor.updatedAt, id: cursor.id }) > 0
+  return {
+    async lists(): Promise<EmailAudienceList[]> {
+      return [...lists.values()]
+        .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.id < b.id ? -1 : 1))
+        .map((l) => ({ id: l.id, name: l.name, contacts: [...contacts.values()].filter((c) => c.listId === l.id).length }))
+    },
+    async changedSince(listIds, cursor, limit) {
+      if (!Number.isInteger(limit) || limit < 1 || limit > 500) throw new RangeError(`emailAudience.changedSince: limit must be a whole number from 1 to 500, got ${limit}`)
+      const wanted = new Set(listIds)
+      return [...contacts.values()]
+        .filter((c) => wanted.has(c.listId) && (cursor === null || after(c, cursor)))
+        .sort(order)
+        .slice(0, limit)
+        .map((c) => ({ ...c }))
+    },
+    addList(list) {
+      lists.set(list.id, { ...list })
+    },
+    put(contact) {
+      if (!lists.has(contact.listId)) throw new Error(`memoryEmailAudience: no list ${contact.listId}`)
+      // A given time moves the clock too: a later put without one is always after it.
+      clock = contact.updatedAt === undefined ? clock + 1 : Math.max(clock, Date.parse(contact.updatedAt))
+      const row: EmailAudienceContact = { ...contact, email: contact.email.trim().toLowerCase(), updatedAt: contact.updatedAt ?? new Date(clock).toISOString() }
+      contacts.set(row.id, row)
+      return { ...row }
+    },
+    remove(id) {
+      contacts.delete(id)
+    },
+  }
+}
+
+// ── support channels (appended, coreApi 1.11.0): AI readiness in memory (ctx.aiReadiness) ─────────
+import type { AiSlot, ModuleAiReadiness } from './ai-readiness'
+
+/** AI readiness in memory: every slot resolves unless `broken` names it with the core's sentence; `checked` records each ask. */
+export function memoryAiReadiness(broken: Partial<Record<AiSlot, string>> = {}): ModuleAiReadiness & { checked: AiSlot[][] } {
+  const checked: AiSlot[][] = []
+  return {
+    checked,
+    async check(slots) {
+      checked.push([...slots])
+      const problems = slots.flatMap((slot) => (broken[slot] ? [{ slot, message: broken[slot]! }] : []))
+      return { ready: problems.length === 0, problems }
+    },
+  }
+}
+
+// ── module i18n on the server (appended, coreApi 1.12.0): a fixed reader language (reader-locale.ts) ─────
+import type { Locale } from './i18n'
+import { bindReaderLocaleHost } from './reader-locale'
+
+/**
+ * Binds the reader-locale host for a spec: every request, tool caller and person reads `locale`
+ * unless `people` names theirs (a request's `locals.user.id`, a tool principal's id); agents,
+ * co-workers, services and `companyLocale()` read `company` (default: `locale`).
+ */
+export function bindTestReaderLocale(locale: Locale, o: { people?: Record<string, Locale>; company?: Locale } = {}): void {
+  const company = o.company ?? locale
+  const person = (id: string | undefined) => (id !== undefined ? o.people?.[id] : undefined) ?? locale
+  bindReaderLocaleHost({
+    request: async (event) => person((event.locals as { user?: { id?: string } | null } | undefined)?.user?.id ?? undefined),
+    principal: async (p) => (p.kind === 'human' ? person(p.id) : company),
+    person: async (id) => person(id),
+    company: async () => company,
+  })
 }

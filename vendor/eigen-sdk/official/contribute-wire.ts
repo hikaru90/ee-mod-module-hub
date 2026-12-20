@@ -27,6 +27,12 @@ export const hubContributionV1 = z
     app_version: z.string().min(1).max(40),
     created_day: day,
     shipped_day: day.nullable(),
+    /**
+     * The company's name as set in Settings, so the makers see which company needs what (owner
+     * 2026-12-17). Optional: installs before contribute 1.3.0 do not send it, and a company without a
+     * name sends none.
+     */
+    company_name: z.string().min(1).max(120).optional(),
   })
   .strict()
 export type HubContributionV1 = z.infer<typeof hubContributionV1>

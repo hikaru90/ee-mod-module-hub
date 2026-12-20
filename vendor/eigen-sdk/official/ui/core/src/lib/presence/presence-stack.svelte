@@ -1,17 +1,19 @@
 <script lang="ts" module>
   // In a .ts file so a plain TypeScript import (the SDK's UI kit) reaches it; re-exported for Svelte importers.
   export { stackWidth } from './stack-width'
+  import { m } from '../paraglide/messages.js'
 
   /** "Anna", "Anna and Ben", "Anna, Ben and Cara". */
   const joined = (names: string[]) =>
-    names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+    names.length <= 1
+      ? (names[0] ?? '')
+      : m.presence_stack_names_and({ names: names.slice(0, -1).join(', '), last: names[names.length - 1]! })
 </script>
 
 <script lang="ts">
   import { Tooltip } from 'bits-ui'
   import UserAvatar from '../components/user-avatar.svelte'
   import { presenceLabel } from '../messages/presence'
-  import PresenceDot from '../messages/presence-dot.svelte'
   import type { PresencePerson } from './company-presence.svelte'
 
   /**
@@ -53,7 +55,9 @@
   const named = (p: PresencePerson, label: string) => (told(p) ? `${label} (${presenceLabel(p.presence, now)})` : label)
   const name = $derived(
     onItem
-      ? `${joined(people.map((p) => named(p, p.name)))} ${people.length === 1 ? 'has' : 'have'} this open`
+      ? people.length === 1
+        ? m.presence_stack_has_open({ names: joined(people.map((p) => named(p, p.name))) })
+        : m.presence_stack_have_open({ names: joined(people.map((p) => named(p, p.name))) })
       : `${title}: ${people.map((p) => named(p, p.label)).join(', ')}`,
   )
   const placeOf = (p: PresencePerson) => (onItem ? null : p.place)
@@ -79,16 +83,16 @@
               class={['relative flex shrink-0 items-center justify-center rounded-full shadow-sm', i > 0 && '-ml-1.5']}
               data-testid="{testid}-avatar"
             >
-              <UserAvatar name={p.name} image={p.image} size="xs" round testid="{testid}-picture" />
-              {#if told(p)}
-                <PresenceDot
-                  presence={p.presence}
-                  {now}
-                  size={9}
-                  class="absolute -right-0.5 -bottom-0.5"
-                  testid="{testid}-dot"
-                />
-              {/if}
+              <UserAvatar
+                name={p.name}
+                image={p.image}
+                size="xs"
+                round
+                presence={told(p) ? p.presence : null}
+                {now}
+                testid="{testid}-picture"
+                dotTestid="{testid}-dot"
+              />
             </span>
           {/each}
           {#if more > 0}

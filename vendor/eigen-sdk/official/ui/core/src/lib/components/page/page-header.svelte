@@ -1,31 +1,34 @@
 <script lang="ts">
   /* eslint-disable svelte/no-navigation-without-resolve -- tab hrefs go through appHref(), which calls resolve() */
   import type { Snippet } from 'svelte'
-  import InfoPopover from '../ui/info-popover.svelte'
   import { m } from '../../paraglide/messages.js'
   import type { AreaTab } from '../../shell/area-nav'
   import { appHref } from '../../shell/href'
-  import { iconFor } from '../../shell/module-icon'
-  import { markOf } from '../../shell/module-tone'
-  import StatusPill from './status-pill.svelte'
+  import PageTitle from './page-title.svelte'
 
   /**
-   * The one page header (C3b): h1 title, optional short subline
+   * The one page header (C3b): the title row (`PageTitle`: the pane's first 80px row —
+   * mark, h1, "?", status pill, actions at its right end), then an optional short subline
    * (`description`, a few words — not an explanation), optional status pill,
    * optional actions on the right, optional sub-nav tabs below. What a page
    * is and how it works goes in `info`: a "?" button next to the title opens
    * it on demand (Contribute 19fc700d, b732961f), never a block on the page. Every area page in the shell uses it. `part` (the area's
    * module id) puts the part's mark — its icon on its website colour — next
-   * to the title, as on the dashboard's module cards.
+   * to the title, as on the dashboard's module cards. `lead` is an area's
+   * primary switch (Email's Mailbox | Studio): its own row, left-aligned under
+   * the title; the tabs follow on their own row in the same pill track as
+   * every other set of tabs (owner 2026-12-20: one tab style, no underlines).
    */
   let {
     title,
     part,
+    muted = false,
     description,
     info,
     infoLabel,
     status,
     actions,
+    lead,
     tabs,
     current,
     navLabel,
@@ -34,11 +37,14 @@
   }: {
     title: string
     part?: string | null
+    /** Grey mark: the part is switched off (the in-shell switched-off page). */
+    muted?: boolean
     description?: string | null
     info?: Snippet
     infoLabel?: string
     status?: { label: string; on: boolean } | null
     actions?: Snippet
+    lead?: Snippet
     tabs?: readonly Pick<AreaTab, 'id' | 'label' | 'href'>[]
     current?: string | null
     navLabel?: string
@@ -46,38 +52,25 @@
     tabTestId?: (id: string) => string
   } = $props()
 
-  const Icon = $derived(part ? iconFor(part) : null)
 </script>
 
-<header class="flex min-w-0 flex-col" data-testid="page-header">
-  <div class="flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-3">
-    <div class="min-w-0">
-      <div class="flex min-w-0 items-center gap-3">
-        {#if part && Icon}
-          <span class="mark mark-{markOf(part)} size-8 rounded-[0.625rem]" aria-hidden="true" data-testid="page-mark">
-            <Icon class="size-4" strokeWidth={1.75} />
-          </span>
-        {/if}
-        <h1 class="min-w-0 truncate text-[1.375rem] leading-tight font-medium tracking-[-0.02em]">{title}</h1>
-        {#if info}<InfoPopover label={infoLabel ?? m.nav_page_about({ title })} testid="page-info" children={info} />{/if}
-        {#if status}<StatusPill label={status.label} on={status.on} />{/if}
-      </div>
-      {#if description}
-        <p class="mt-1.5 max-w-[65ch] text-sm text-muted-foreground" data-testid="page-description">
-          {description}
-        </p>
-      {/if}
+<header class="flex min-w-0 flex-col" data-page-head data-testid="page-header">
+  <PageTitle {title} {part} {muted} {info} {infoLabel} {status} {actions} />
+  {#if description}
+    <p class="max-w-[65ch] text-sm text-muted-foreground" data-testid="page-description">
+      {description}
+    </p>
+  {/if}
+  {#if lead}
+    <div class="{description ? 'mt-4' : 'mt-1'} flex min-w-0 flex-wrap items-center gap-3" data-testid="page-lead">
+      {@render lead()}
     </div>
-    {#if actions}
-      <div class="flex shrink-0 flex-wrap items-center gap-2" data-testid="page-actions">
-        {@render actions()}
-      </div>
-    {/if}
-  </div>
+  {/if}
   {#if tabs && tabs.length > 0}
-    <!-- Controls are pills: a pill track, the current tab the white pill on it. -->
+    <!-- Controls are pills: a pill track, the current tab the lit light pill on it (surface-light). One
+         style for every tab row, second levels too (owner 2026-12-20: no underlined tabs). -->
     <nav
-      class="mt-5 flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full bg-muted p-1"
+      class="{description || lead ? 'mt-4' : 'mt-1'} flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full bg-muted p-1"
       aria-label={navLabel ?? m.nav_page_sections({ title })}
       data-testid={navTestId}
     >
@@ -88,7 +81,7 @@
           data-testid={tabTestId(tab.id)}
           class="shrink-0 rounded-full px-3.5 py-1.5 text-sm whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring {current ===
           tab.id
-            ? 'bg-card font-medium text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.08)]'
+            ? 'surface-light font-medium'
             : 'text-muted-foreground hover:text-foreground'}">{tab.label}</a
         >
       {/each}

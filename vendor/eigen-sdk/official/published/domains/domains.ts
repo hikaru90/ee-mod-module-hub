@@ -26,13 +26,25 @@ export type BoughtDomain = {
   autoRenew: boolean
 }
 
-/** What the company is told about each state, in plain words. */
-export const STATE_LABEL: Record<DomainState, string> = {
-  charging: 'Paying',
-  registering: 'Registering',
-  configuring: 'Setting up DNS and email',
-  active: 'Ready',
-  failed: 'Failed',
+/** The app's languages (the SDK's i18n LOCALES); this file imports nothing, so it names them itself. */
+export type HostLocale = 'en' | 'de'
+
+/** What the company is told about each state, in plain words, per language. */
+export const STATE_LABEL: Record<HostLocale, Record<DomainState, string>> = {
+  en: {
+    charging: 'Paying',
+    registering: 'Registering',
+    configuring: 'Setting up DNS and email',
+    active: 'Ready',
+    failed: 'Failed',
+  },
+  de: {
+    charging: 'Wird bezahlt',
+    registering: 'Wird registriert',
+    configuring: 'DNS und E-Mail werden eingerichtet',
+    active: 'Bereit',
+    failed: 'Fehlgeschlagen',
+  },
 }
 
 // ── what a hostname shows (plan/domains-one-claim.md "The model") ─────────────────────────────────
@@ -209,41 +221,103 @@ export function recordsToFix(records: readonly ObservedRecord[]): ObservedRecord
 
 export type Tone = 'ok' | 'waiting' | 'failing'
 
-/** The host's state in the order it fails in practice: DNS → claim → certificate. */
-export function hostReadiness(h: HostView): { tone: Tone; label: string } {
+/** The host-status words per language (this file imports nothing, so not a defineMessages catalog). */
+const WORDS: Record<
+  HostLocale,
+  {
+    dnsToFix: (n: number) => string
+    dnsUnchecked: string
+    claimWaiting: string
+    certFailing: string
+    certPending: string
+    dnsOk: string
+    live: string
+    nothingNeeded: string
+    toFix: (n: number) => string
+    unchecked: (n: number) => string
+    allOk: string
+    console: string
+    site: string
+    app: (name: string) => string
+    calls: string
+    nothing: string
+  }
+> = {
+  en: {
+    dnsToFix: (n) => `DNS: ${n} to fix`,
+    dnsUnchecked: 'DNS could not be checked',
+    claimWaiting: 'Waiting for the TXT record',
+    certFailing: 'Certificate failing',
+    certPending: 'Certificate pending',
+    dnsOk: 'DNS ok',
+    live: 'Live',
+    nothingNeeded: 'Nothing needed',
+    toFix: (n) => `${n} to fix`,
+    unchecked: (n) => `${n} could not be checked`,
+    allOk: 'All ok',
+    console: 'Console',
+    site: 'Company website',
+    app: (name) => `App ${name}`,
+    calls: 'Calls',
+    nothing: 'Nothing',
+  },
+  de: {
+    dnsToFix: (n) => `DNS: ${n} zu beheben`,
+    dnsUnchecked: 'DNS konnte nicht geprüft werden',
+    claimWaiting: 'Wartet auf den TXT-Eintrag',
+    certFailing: 'Zertifikat schlägt fehl',
+    certPending: 'Zertifikat ausstehend',
+    dnsOk: 'DNS ok',
+    live: 'Live',
+    nothingNeeded: 'Nichts nötig',
+    toFix: (n) => `${n} zu beheben`,
+    unchecked: (n) => `${n} nicht prüfbar`,
+    allOk: 'Alles ok',
+    console: 'Konsole',
+    site: 'Firmen-Website',
+    app: (name) => `App ${name}`,
+    calls: 'Anrufe',
+    nothing: 'Nichts',
+  },
+}
+
+/** The host's state in the order it fails in practice: DNS → claim → certificate; the label in `locale`. */
+export function hostReadiness(h: HostView, locale: HostLocale): { tone: Tone; label: string } {
+  const w = WORDS[locale]
   const toFix = recordsToFix(h.records).length
-  if (toFix > 0) return { tone: 'waiting', label: `DNS: ${toFix} to fix` }
-  if (h.records.some((r) => r.status === 'lookup_failed'))
-    return { tone: 'waiting', label: 'DNS could not be checked' }
-  if (h.claim && !h.claim.verified) return { tone: 'waiting', label: 'Waiting for the TXT record' }
-  if (h.certificate?.state === 'failing') return { tone: 'failing', label: 'Certificate failing' }
-  if (h.certificate?.state === 'pending') return { tone: 'waiting', label: 'Certificate pending' }
-  return { tone: 'ok', label: h.shows.kind === 'nothing' ? 'DNS ok' : 'Live' }
+  if (toFix > 0) return { tone: 'waiting', label: w.dnsToFix(toFix) }
+  if (h.records.some((r) => r.status === 'lookup_failed')) return { tone: 'waiting', label: w.dnsUnchecked }
+  if (h.claim && !h.claim.verified) return { tone: 'waiting', label: w.claimWaiting }
+  if (h.certificate?.state === 'failing') return { tone: 'failing', label: w.certFailing }
+  if (h.certificate?.state === 'pending') return { tone: 'waiting', label: w.certPending }
+  return { tone: 'ok', label: h.shows.kind === 'nothing' ? w.dnsOk : w.live }
 }
 
-/** The DNS column: "All ok", "2 to fix", or the lookups that failed. */
-export function dnsSummary(records: readonly ObservedRecord[]): { tone: Tone; label: string } {
-  if (records.length === 0) return { tone: 'ok', label: 'Nothing needed' }
+/** The DNS column: "All ok", "2 to fix", or the lookups that failed; in `locale`. */
+export function dnsSummary(records: readonly ObservedRecord[], locale: HostLocale): { tone: Tone; label: string } {
+  const w = WORDS[locale]
+  if (records.length === 0) return { tone: 'ok', label: w.nothingNeeded }
   const toFix = recordsToFix(records).length
-  if (toFix > 0) return { tone: 'waiting', label: `${toFix} to fix` }
+  if (toFix > 0) return { tone: 'waiting', label: w.toFix(toFix) }
   const failed = records.filter((r) => r.status === 'lookup_failed').length
-  if (failed > 0) return { tone: 'waiting', label: `${failed} could not be checked` }
-  return { tone: 'ok', label: 'All ok' }
+  if (failed > 0) return { tone: 'waiting', label: w.unchecked(failed) }
+  return { tone: 'ok', label: w.allOk }
 }
 
-/** In a picker or a cell: "Console", "Company website", "App shop", "Calls", "Nothing". */
-export function showsLabel(s: Shows): string {
+/** In a picker or a cell: "Console", "Company website", "App shop", "Calls", "Nothing"; in `locale`. */
+export function showsLabel(s: Shows, locale: HostLocale): string {
+  const w = WORDS[locale]
   switch (s.kind) {
     case 'console':
-      return 'Console'
+      return w.console
     case 'site':
-      return 'Company website'
+      return w.site
     case 'app':
-      return `App ${s.app}`
+      return w.app(s.app)
     case 'calls':
-      return 'Calls'
+      return w.calls
     case 'nothing':
-      return 'Nothing'
+      return w.nothing
   }
 }
 

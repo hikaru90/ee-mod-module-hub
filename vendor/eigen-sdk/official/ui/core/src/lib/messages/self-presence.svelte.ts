@@ -2,6 +2,7 @@ import type { HeartbeatBody, PresenceView } from './presence'
 import { getContext, setContext } from 'svelte'
 import { shownErrorOf, type ShownError } from '../errors/agent-report'
 import { ChangeFeed } from '../svelte/change-feed'
+import { m } from '../paraglide/messages.js'
 import type { ClosureToastItem } from '../tasks/closure-toast-batch'
 import type { ClosureCursor } from '../tasks/closure-toasts.svelte'
 
@@ -38,7 +39,7 @@ async function refusal(res: Response): Promise<ShownError> {
   const body = (await res.json().catch(() => null)) as unknown
   return (
     shownErrorOf(body) ?? {
-      error: `Status could not be updated (HTTP ${res.status}).`,
+      error: m.presence_status_update_failed_http({ status: res.status }),
       agent: null,
     }
   )
@@ -128,7 +129,7 @@ export class SelfPresence {
         // a navigating page's last beats (idle, gone). That is the page leaving, not a failure —
         // the server's window runs out on its own, and the next visible beat reports an outage.
         if (this.env.hidden()) return
-        this.#error = { error: `Status could not be updated: ${reason(err)}`, agent: null }
+        this.#error = { error: m.presence_status_update_failed({ reason: reason(err) }), agent: null }
         this.changes.notify()
         console.error('[presence] heartbeat failed', err)
       })
@@ -151,7 +152,7 @@ export class SelfPresence {
       }
       this.receive(((await res.json()) as { presence: MyPresenceView }).presence)
     } catch (err) {
-      this.#error = { error: `Status could not be saved: ${reason(err)}`, agent: null }
+      this.#error = { error: m.presence_status_save_failed({ reason: reason(err) }), agent: null }
       this.changes.notify()
     } finally {
       this.#saving = false
@@ -176,7 +177,7 @@ export class SelfPresence {
       }
       this.receive(((await res.json()) as { presence: MyPresenceView }).presence)
     } catch (err) {
-      this.#error = { error: `Sharing where you are could not be saved: ${reason(err)}`, agent: null }
+      this.#error = { error: m.presence_share_where_save_failed({ reason: reason(err) }), agent: null }
       this.changes.notify()
     } finally {
       this.#saving = false

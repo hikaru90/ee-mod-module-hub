@@ -1,4 +1,5 @@
 import { shownErrorOf, type AgentReport } from '../errors/agent-report'
+import { m } from '../paraglide/messages.js'
 
 /** Where a voice message is transcribed (`src/routes/api/voice/transcribe`). */
 export const VOICE_TRANSCRIBE_URL = '/api/voice/transcribe'
@@ -50,7 +51,7 @@ export async function readTranscribeErrorResponse(
   } catch {
     serverMessage = raw.trim()
   }
-  return { message: serverMessage || `Transcription failed (${res.status})`, agent }
+  return { message: serverMessage || m.capture_transcription_failed_status({ status: res.status }), agent }
 }
 
 export async function parseTranscribeErrorResponse(res: Response): Promise<string> {

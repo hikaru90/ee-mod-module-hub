@@ -143,3 +143,36 @@ export function decisionLabelsOf(ctx: import('./module').OfficialModuleContext):
   if (!labels) throw new Error(`module ${ctx.moduleId}: its context has no decision labels (the core's module host injects ctx.decisionLabels)`)
   return labels
 }
+
+// ── support on the SDK (appended, coreApi 1.2.0): a kind whose choices are the company's own ──────
+
+/**
+ * A kind whose closed set is given per call, not by the module (e.g. support's areas, which the
+ * company edits in settings). It declares `choices: []` and `criteria: {}`; `offer` reads the choices
+ * and their criteria from the input of each call. Only the choices offered may be answered or labelled:
+ * the core logs the offered keys with the decision, and a label must be one of them, so calibration and
+ * labels are keyed by the choice value. At least two per call, each with a criterion (the core fails
+ * loud otherwise). Corrected by labels only: `lowConfidence: 0`, no `ask`, no `batch`. The module asks
+ * with `decisionsOf(ctx).decide(kind, input, …)` as for any kind; the core's catalog copy carries `offer`.
+ */
+export type DecisionKindSpecOffered<I> = DecisionKindSpec<I, string> & {
+  choices: readonly []
+  criteria: Record<string, never>
+  offer: (input: I) => Readonly<Record<string, string>>
+}
+
+/**
+ * The offer of one call: each choice with its criterion. Throws on fewer than two choices, a repeated
+ * choice or an empty criterion (never trims or drops one).
+ */
+export function offerChoices(kindId: string, choices: readonly string[], criterion: (choice: string) => string): Record<string, string> {
+  if (choices.length < 2) throw new Error(`${kindId}: a call offers at least two choices, got ${choices.length}`)
+  if (new Set(choices).size !== choices.length) throw new Error(`${kindId}: an offered choice repeats`)
+  const out: Record<string, string> = {}
+  for (const c of choices) {
+    const text = criterion(c)
+    if (!c.trim() || !text.trim()) throw new Error(`${kindId}: the offered choice "${c}" is empty or has no criterion`)
+    out[c] = text
+  }
+  return out
+}

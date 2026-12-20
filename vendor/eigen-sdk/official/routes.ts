@@ -24,7 +24,7 @@ import type { OfficialModuleContext } from './module'
  * design, each authenticated on its own (SNS-signed SES events and inbound mail, RFC 8058 one-click
  * unsubscribe, the LiveKit webhook's JWT). A module's spec checks its endpoints against the same rule.
  */
-export const CSRF_EXEMPT_PATHS: readonly string[] = ['/api/mail/ses-events', '/api/mail/ses-inbound', '/api/mail/unsubscribe', '/api/calls/livekit']
+export const CSRF_EXEMPT_PATHS: readonly string[] = ['/api/mail/ses-events', '/api/mail/ses-inbound', '/api/mail/unsubscribe', '/api/calls/livekit', '/pub']
 
 const FORM_TYPES = new Set(['application/x-www-form-urlencoded', 'multipart/form-data', 'text/plain', 'application/x-sveltekit-formdata'])
 const UNSAFE = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])

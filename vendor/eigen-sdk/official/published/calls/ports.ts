@@ -29,6 +29,8 @@ export type CallsBooking = {
   timeZone: string
   /** Another provider's link instead of a room of our own. */
   externalUrl: string | null
+  /** The meeting's agenda (itinerary) in order, booked with it; Calls checks it (calls.schedule's rules). Absent: none. */
+  agenda?: Array<{ title: string; plannedMinutes: number | null }>
 }
 
 export type CallsScheduler = {
@@ -48,6 +50,41 @@ export type CallsScheduler = {
     callId: string,
     input: { guests: string[]; timeZone: string },
   ): Promise<{ ok: true; invited: number } | { ok: false; code: CallsRefusalCode; message: string }>
+  /** Move a meeting this person set up to a new time (calls.reschedule): the call keeps its room, people and agenda; invited people and guests are told the new time. */
+  reschedule(
+    userId: string,
+    callId: string,
+    input: { startsAt: Date; durationMinutes: number; timeZone: string },
+  ): Promise<{ ok: true } | { ok: false; code: CallsRefusalCode; message: string }>
+  /** Call off a planned meeting this person set up (calls.cancel): it leaves every upcoming list; invited people and guests are told. A call that already started or ended refuses (conflict). */
+  cancel(userId: string, callId: string): Promise<{ ok: true } | { ok: false; code: CallsRefusalCode; message: string }>
+  /**
+   * Read a call's shared recap as this person (calls.recap_get's rule: every company member; a DM
+   * call's only its participants — anyone else: not_found). `recap` null: none written yet.
+   */
+  recap(
+    userId: string,
+    callId: string,
+  ): Promise<{ ok: true; title: string; recap: string | null } | { ok: false; code: CallsRefusalCode; message: string }>
+  /**
+   * Read a call's transcript with its chat, merged by time, as this person (calls.transcript_read's
+   * rule: only people who joined the call; one who may see it but never joined: forbidden).
+   */
+  transcript(
+    userId: string,
+    callId: string,
+  ): Promise<{ ok: true; lines: CallTranscriptLine[] } | { ok: false; code: CallsRefusalCode; message: string }>
+}
+
+/** One line of a call's transcript as another module shows it: what was said, or written in the call's chat. */
+export type CallTranscriptLine = {
+  kind: 'speech' | 'chat'
+  /** ISO instant it was said or written. */
+  at: string
+  speakerName: string
+  /** The words; a chat line that is only a pasted image has '' and `image` true. */
+  text: string
+  image: boolean
 }
 
 /**

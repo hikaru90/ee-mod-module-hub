@@ -2,8 +2,8 @@ import type { OfficialModuleContext } from './module'
 import type { TraceVocabulary } from './trace-wire'
 
 /**
- * The box side of product signals (plan/traces-phone-home.md §3; plan/phase-module-repos.md wave 4a):
- * what the traces module needs from the core to export a box's own trace rows to the makers' hub.
+ * The box side of traces (plan/phase-module-repos.md wave 4a): what the traces module needs from the
+ * core to show a company its own traces. Traces stay private: nothing here sends them anywhere.
  * The core's module host injects it as `ctx.traces` (src/lib/module-host/official-sdk.ts
  * officialBoxTraces); a module reads it with `boxTraces(ctx)`, which fails loud where the host gives
  * none (never a stand-in).
@@ -15,10 +15,7 @@ import type { TraceVocabulary } from './trace-wire'
  *    rows are mapped through);
  *  - the release, the company owner (whose provider classifies open values), and the module tick.
  *
- * The hub transport is not here: it is Contribute's install identity, reached through its port
- * `contribute.install-identity` (TraceHubPort below), so one signed identity per install.
- *
- * The trace-hub wire constants a box needs are re-exported here (published/trace-hub/wire.ts).
+ * The span sets a box needs are re-exported here (./trace-sets.ts).
  */
 
 export {
@@ -34,7 +31,7 @@ export {
   type SpanKind,
   type SpanOutcome,
   type Via,
-} from './published/trace-hub/wire'
+} from './trace-sets'
 
 /** Where a source's reading stands: the last row read (time, id). */
 export type TraceCursor = { at: Date; id: string }
@@ -44,6 +41,8 @@ export type TraceSourceRow =
   | {
       source: 'run'
       localId: string
+      /** Who it ran for, for the company's own trace view: coworker_run.requested_by_user_id (null when no person asked). */
+      userId: string | null
       traceKey: string
       at: Date
       triggerKind: string
@@ -55,6 +54,8 @@ export type TraceSourceRow =
   | {
       source: 'llm_call'
       localId: string
+      /** Who it ran for, for the company's own trace view: activity_call_log.user_id. */
+      userId: string | null
       traceKey: string | null
       at: Date
       task: string | null
@@ -70,6 +71,8 @@ export type TraceSourceRow =
   | {
       source: 'tool_call'
       localId: string
+      /** Who it ran for, for the company's own trace view: kernel_events.principal_id. */
+      userId: string | null
       traceKey: string | null
       at: Date
       tool: string
@@ -81,6 +84,8 @@ export type TraceSourceRow =
   | {
       source: 'job'
       localId: string
+      /** Who it ran for, for the company's own trace view: user_job_queue.user_id. */
+      userId: string | null
       traceKey: string
       at: Date
       jobType: string
@@ -91,6 +96,8 @@ export type TraceSourceRow =
   | {
       source: 'upgrade'
       localId: string
+      /** Who it ran for, for the company's own trace view: always null (ee's update journal has no person). */
+      userId: null
       traceKey: null
       at: Date
       step: string
@@ -103,6 +110,8 @@ export type TraceSourceRow =
       /** A company module the kernel switched off because it failed (module.failed). Its id and sentence never leave. */
       source: 'module_run'
       localId: string
+      /** Who it ran for, for the company's own trace view: always null. */
+      userId: null
       traceKey: null
       at: Date
     }
@@ -112,22 +121,6 @@ export type TraceSourceName = TraceSourceRow['source']
 /** Rows of one source, each with the cursor it advances to. */
 export type TraceSourceRows = Array<TraceSourceRow & { cursor: TraceCursor }>
 
-export type TraceHubResponse = { status: number; text: string }
-
-/** The makers' hub, as the box reaches it: the install's identity and transport are Contribute's (one per install). */
-export type TraceHub = {
-  config(): { ok: true } | { ok: false; message: string }
-  /** The install is registered with the hub and not refused. */
-  ready(): Promise<{ ok: true } | { ok: false; revoked: boolean; message: string }>
-  /** A signed request; throws when there is no answer. */
-  send(req: { method: 'POST' | 'DELETE'; path: string; body: string }): Promise<TraceHubResponse>
-  /** 401: the hub does not know this install (any more) — register again next tick. */
-  unauthorized(): Promise<void>
-}
-
-/** The port Contribute provides for this: its install identity, as far as the traces exporter uses it. */
-export const INSTALL_IDENTITY_PORT = 'contribute.install-identity'
-export type TraceHubPort = { traceHub: TraceHub }
 
 /** The core's closed sets a span is built from: the wire's (trace-wire.ts) and the ones rows are mapped through. */
 export type BoxTraceVocabulary = TraceVocabulary & {

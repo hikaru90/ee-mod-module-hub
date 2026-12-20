@@ -19,10 +19,10 @@
  * The session is a plain state machine with injected browser APIs, so it runs without a
  * browser in unit tests. The writer turns its views into UI; nothing here knows about Svelte.
  */
-import type { DeviceInfo, DeviceStorage } from '../calls/devices'
+import { readRemembered, type DeviceInfo, type DeviceStorage } from '../calls/devices'
 import type { AgentReport } from '../errors/agent-report'
 import { clipHasSpeechLevelSound, decodeClip, type DecodedClip } from './clip-speech'
-import { browserDeviceStorage, ChosenMicrophoneUnavailable, openMicrophone } from './microphone'
+import { browserDeviceStorage, ChosenMicrophoneUnavailable, NoMicrophoneListed, openMicrophone, readMicrophoneLabel } from './microphone'
 import { TranscribeRequestError } from './transcribe-voice-clip'
 
 /** VM-8: a clip is sent automatically at this length. */
@@ -56,6 +56,50 @@ export const RECORDER_STOP_TIMEOUT_MS = 3000
  */
 export const SPEECH_CHECK_HEAD_CHUNKS = 20
 
+const errorChain = (err: unknown): string => {
+  const parts: string[] = []
+  let cur: unknown = err
+  for (let i = 0; cur && i < 5; i++) {
+    const e = cur as { name?: unknown; message?: unknown; cause?: unknown }
+    parts.push(`${String(e.name ?? 'Error')}: ${String(e.message ?? cur)}`)
+    cur = e.cause
+  }
+  return parts.join(' → ')
+}
+
+/**
+ * The agent report for a microphone that would not open: the browser's error chain, the chosen
+ * device (id + remembered name) and what the browser lists as audio inputs right now.
+ */
+export async function microphoneErrorReport(
+  err: unknown,
+  storage: DeviceStorage | null,
+  enumerateDevices: () => Promise<DeviceInfo[]>,
+): Promise<AgentReport> {
+  let audioInputs: unknown
+  try {
+    const inputs = (await enumerateDevices()).filter((d) => d.kind === 'audioinput')
+    audioInputs = { count: inputs.length, labels: inputs.map((d) => d.label) }
+  } catch (listErr) {
+    audioInputs = { listFailed: errorChain(listErr) }
+  }
+  const errName = err !== null && typeof err === 'object' && 'name' in err ? String(err.name) : 'unknown'
+  return {
+    attempted: 'Opening the microphone to record a voice message',
+    code: errName,
+    cause: errorChain(err),
+    details: {
+      chosenDeviceId: storage ? (readRemembered(storage).audioinput ?? null) : null,
+      chosenLabel: storage ? readMicrophoneLabel(storage) : null,
+      audioInputs,
+    },
+    nextSteps: [
+      'Compare the chosen device id/label with the listed audio inputs (src/lib/voice/microphone.ts openMicrophone).',
+      'Empty labels mean the browser has not granted microphone access to this page yet.',
+    ],
+  }
+}
+
 /** VM-2: MIME types in order of preference; none supported means the recorder's own default. */
 const PREFERRED_MIME_TYPES = ['audio/webm;codecs=opus', 'audio/mp4'] as const
 
@@ -64,6 +108,8 @@ export type VoiceFailureReason =
   | 'permission'
   /** No usable microphone. */
   | 'microphone'
+  /** The browser found no microphone (NotFoundError), or lists none. */
+  | 'no-microphone'
   /** The chosen microphone is still listed but would not open (`detail`: its name). */
   | 'chosen-microphone'
   /** The recorder failed, or produced no audio. */
@@ -83,7 +129,10 @@ export type VoiceFailure = {
   status?: number
   /** The clip is still in memory: Retry uploads it again. */
   retryable: boolean
-  /** The server's agent report for a failed request ("Copy agent instructions"), when it sent one. */
+  /**
+   * The agent report ("Copy agent instructions"): the server's for a failed request, when it sent
+   * one; built here for a microphone that would not open.
+   */
   agent?: AgentReport | null
 }
 
@@ -647,16 +696,17 @@ export function createVoiceMessageSession(options: VoiceMessageOptions): VoiceMe
       if (opened.staleChoiceCleared) emit({ staleMicrophoneCleared: true })
     } catch (err) {
       if (mine !== epoch) return
-      if (err instanceof ChosenMicrophoneUnavailable) {
-        fail({
-          reason: 'chosen-microphone',
-          ...(err.label ? { detail: err.label } : {}),
-          retryable: false,
-        })
-        return
-      }
       const name = err !== null && typeof err === 'object' && 'name' in err ? String(err.name) : ''
-      fail({ reason: MIC_DENIED.has(name) ? 'permission' : 'microphone', retryable: false })
+      const failure: VoiceFailure =
+        err instanceof ChosenMicrophoneUnavailable
+          ? { reason: 'chosen-microphone', ...(err.label ? { detail: err.label } : {}), retryable: false }
+          : err instanceof NoMicrophoneListed || name === 'NotFoundError'
+            ? { reason: 'no-microphone', retryable: false }
+            : { reason: MIC_DENIED.has(name) ? 'permission' : 'microphone', retryable: false }
+      const agent = await microphoneErrorReport(err, deps.deviceStorage, deps.enumerateDevices)
+      if (mine !== epoch) return
+      console.error('[voice] the microphone would not open', agent)
+      fail({ ...failure, agent })
       return
     }
     if (mine !== epoch) {

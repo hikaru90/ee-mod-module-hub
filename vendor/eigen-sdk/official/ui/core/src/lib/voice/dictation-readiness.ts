@@ -1,3 +1,5 @@
+import { m } from '../paraglide/messages.js'
+
 /**
  * What dictation is missing before it can work (shared by the server check and every mic).
  * Speech-to-text runs on the company's speech-to-text slot, where every other slot runs:
@@ -8,16 +10,23 @@
 export type SpeechMissing = 'endpoint_key' | 'platform_key'
 export type SpeechReadiness = { ready: true } | { ready: false; missing: SpeechMissing }
 
-/** The sentence a disabled mic and the settings page show. */
-export const DICTATION_MISSING_MESSAGE: Record<SpeechMissing, string> = {
-  endpoint_key:
-    'Dictation needs the company’s endpoint and key. The company owner adds them in Settings → AI provider → Advanced.',
-  platform_key:
-    'Dictation isn’t set up on this server yet: eigenInference is not connected. An owner or admin can use the company’s own key under Settings → AI provider → Advanced.',
+/** The sentence a disabled mic and the settings page show, read in the reader's language at each use. */
+export const DICTATION_MISSING_MESSAGE: Readonly<Record<SpeechMissing, string>> = {
+  get endpoint_key() {
+    return m.voice_dictation_missing_endpoint_key()
+  },
+  get platform_key() {
+    return m.voice_dictation_missing_platform_key()
+  },
 }
 
-/** What the mic says in a browser that cannot record audio. */
+/** What the mic says in a browser that cannot record audio (English; the mic shows {@link dictationUnsupportedMessage}). */
 export const DICTATION_UNSUPPORTED_MESSAGE = 'Voice input is not available in this browser'
+
+/** {@link DICTATION_UNSUPPORTED_MESSAGE} in the reader's language. */
+export function dictationUnsupportedMessage(): string {
+  return m.voice_dictation_unsupported()
+}
 
 /**
  * dictation = speech to text (one model, live previews included); voice = the assistant speaking.

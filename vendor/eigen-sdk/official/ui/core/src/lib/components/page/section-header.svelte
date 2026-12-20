@@ -16,8 +16,7 @@
 </script>
 
 <div class="mt-8 flex min-w-0 flex-wrap items-end justify-between gap-3" data-testid={testid}>
-  <!-- The board's hairline label: a 1px rule on the left of title and description. -->
-  <div class="hairline flex min-w-0 flex-col gap-0.5">
+  <div class="flex min-w-0 flex-col gap-0.5">
     {#if info}
       <div class="flex items-center gap-1">
         <h2 class="text-[15px] leading-snug font-medium">{title}</h2>

@@ -28,6 +28,7 @@ export * from './dashboard'
 export { bindOfficialHost, officialHost, OFFICIAL_HOST_FORMAT, type OfficialHost } from './host'
 export * from './auth'
 export * from './oauth'
+export * from './public'
 export * from './pages'
 export * from './shell'
 // Wave 3a (the makers' hub modules): route types, hub services, the trace / contribute wires, the OAuth relay.
@@ -37,8 +38,6 @@ export * from './trace-wire'
 export * from './contribute-wire'
 // signHubRequest / verifyHubRequest need node:crypto: their own entry, `eigen-sdk/official/hub-signing`.
 export * from './oauth-relay'
-export type { StatsGroup, StatsRow, HubStats } from './published/trace-hub/stats'
-export { STATS_GROUPS } from './published/trace-hub/stats'
 export * from './published/contribute-hub/wire'
 
 // wave 4a (appended): the company's server (ee, the control plane's domains) and port email.mail-domains.
@@ -97,3 +96,13 @@ export type { DriveActor, DriveErrorCode, DriveFilesPort, DriveGrantEntry, Drive
 // ── drive step 3 (appended): UUIDs (the office model's annotate needs them; the core re-exports) ──
 // The office model itself is the subpath eigen-sdk/official/office/..., never re-exported here.
 export * from './random-uuid'
+// ── CRM groundwork (appended): the interaction ledger (ctx.interactions; plan/phase-crm.md §3.1) ──
+export * from './interactions'
+// ── calls on the SDK (appended, coreApi 1.7.0): bell notices from a module (ctx.notifications) ──
+export * from './notifications'
+// ── CRM C5 (appended, coreApi 1.10.0): Email's audience, read-only (ctx.emailAudience; plan/phase-crm.md §6) ──
+export * from './email-audience'
+// ── support channels (appended, coreApi 1.11.0): whether the company's AI slots resolve (ctx.aiReadiness) ──
+export * from './ai-readiness'
+// ── module i18n on the server (appended, coreApi 1.12.0): the reader's language (readerLocale, toolLocale, …) ──
+export * from './reader-locale'

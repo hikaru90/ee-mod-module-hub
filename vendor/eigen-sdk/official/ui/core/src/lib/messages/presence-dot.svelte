@@ -8,12 +8,18 @@
    * used up (wish 32162c64) — dots while
    * it writes, a pause sign when switched off), and the words are its accessible
    * name and tooltip — never color alone.
+   *
+   * Its 2px ring is the surface behind it (owner, 2026-12-20): the container
+   * sets `--presence-ring` (the footer card `--card`, the sidebar `--sidebar`, …);
+   * without one it is the page background. On an avatar, UserAvatar's
+   * `presence` places it (the one rule: its centre on the outline at 45°).
    */
   let {
     presence,
     now,
     size = 10,
     class: className = '',
+    style = '',
     testid = 'presence-dot',
   }: {
     presence: PresenceView
@@ -21,6 +27,8 @@
     /** Pixels (10 on list avatars, 12 on larger ones). */
     size?: number
     class?: string
+    /** Extra inline style (UserAvatar's placement on the outline). */
+    style?: string
     testid?: string
   } = $props()
 
@@ -40,7 +48,8 @@
     dnd: 'bg-red-600',
     away: 'bg-amber-600',
     online: 'bg-emerald-600',
-    offline: 'border-2 border-muted-foreground bg-background',
+    // Hollow: filled with the surface behind it, like its ring.
+    offline: 'border-2 border-muted-foreground',
     available: 'bg-emerald-600',
     capped: 'bg-red-600',
     busy: 'bg-primary',
@@ -49,6 +58,12 @@
 
   const label = $derived(presenceLabel(presence, now))
   const glyph = $derived(GLYPH[presence.status])
+  const surface = 'var(--presence-ring, var(--background))'
+  const look = $derived(
+    `width: ${size}px; height: ${size}px; box-shadow: 0 0 0 2px ${surface};` +
+      (presence.status === 'offline' ? ` background: ${surface};` : '') +
+      (style ? ` ${style}` : ''),
+  )
 </script>
 
 <span
@@ -58,8 +73,8 @@
   data-testid={testid}
   data-status={presence.status}
   data-glyph={glyph}
-  class={['inline-grid shrink-0 place-items-center rounded-full ring-2 ring-background', FILL[presence.status], className]}
-  style="width: {size}px; height: {size}px;"
+  class={['inline-grid shrink-0 place-items-center rounded-full', FILL[presence.status], className]}
+  style={look}
 >
   {#if glyph !== 'none' && glyph !== 'ring'}
     <svg viewBox="-4 -4 32 32" class="size-full text-white" aria-hidden="true">

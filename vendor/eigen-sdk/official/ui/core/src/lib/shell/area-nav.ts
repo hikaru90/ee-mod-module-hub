@@ -26,14 +26,46 @@ export function openableTabs(tabs: readonly AreaTab[], capabilities: Capabilitie
  * The same two lists are the History and Activity tabs of the assistant panel.
  */
 export const ASSISTANT_TABS: readonly AreaTab[] = [
-  { id: 'conversations', label: 'Conversations', href: '/assistant', match: ['/assistant'] },
-  { id: 'activity', label: 'Activity', href: '/assistant/activity' },
+  {
+    id: 'conversations',
+    get label() {
+      return m.chat_conversations_title()
+    },
+    href: '/assistant',
+    match: ['/assistant'],
+  },
+  {
+    id: 'activity',
+    get label() {
+      return m.chat_tab_activity()
+    },
+    href: '/assistant/activity',
+  },
 ]
 
 export const WEBSITE_TABS: readonly AreaTab[] = [
-  { id: 'apps', label: 'Apps', href: '/m/website', match: ['/m/website/apps'] },
-  { id: 'site', label: 'Site', href: '/m/website/site' },
-  { id: 'settings', label: 'Settings', href: '/m/website/settings' },
+  {
+    id: 'apps',
+    get label() {
+      return m.website_tab_apps()
+    },
+    href: '/m/website',
+    match: ['/m/website/apps'],
+  },
+  {
+    id: 'site',
+    get label() {
+      return m.website_tab_site()
+    },
+    href: '/m/website/site',
+  },
+  {
+    id: 'settings',
+    get label() {
+      return m.nav_settings()
+    },
+    href: '/m/website/settings',
+  },
 ]
 
 export const BRAND_TABS: readonly AreaTab[] = [
@@ -80,9 +112,28 @@ export const BRAND_TABS: readonly AreaTab[] = [
 
 /** Drive (D1): your own files, what others shared with you, and the trash. */
 export const DRIVE_TABS: readonly AreaTab[] = [
-  { id: 'mine', label: 'My drive', href: '/drive', match: ['/drive/folder'] },
-  { id: 'shared', label: 'Shared with me', href: '/drive/shared' },
-  { id: 'trash', label: 'Trash', href: '/drive/trash' },
+  {
+    id: 'mine',
+    get label() {
+      return m.drive_nav_mine()
+    },
+    href: '/drive',
+    match: ['/drive/folder'],
+  },
+  {
+    id: 'shared',
+    get label() {
+      return m.drive_nav_shared()
+    },
+    href: '/drive/shared',
+  },
+  {
+    id: 'trash',
+    get label() {
+      return m.drive_nav_trash()
+    },
+    href: '/drive/trash',
+  },
 ]
 
 const under = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`)

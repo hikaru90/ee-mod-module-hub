@@ -219,3 +219,111 @@ export * as AlertDialog from './alert-dialog'
 export { AppUpdatedError, loadChunk, type CheckUpdated } from './core/src/lib/app-update/detect'
 export { checkUpdated, reloadPage } from './core/src/lib/app-update/state.svelte'
 export { default as AppUpdatedNotice } from './core/src/lib/components/app-updated-notice.svelte'
+// ── agenda (appended): the meeting agenda editor shared by Calls (New call, the call's agenda overlay) and
+// Calendar (an event's video call): ordered points with optional planned minutes; agendaInput turns the
+// rows into what calls.schedule / calls.agenda_set / calendar.create_event's agenda take.
+export { default as AgendaField } from './core/src/lib/components/event-form/agenda-field.svelte'
+export {
+  agendaInput,
+  moveRow,
+  newRow,
+  rowsOf,
+  type AgendaPointInput,
+  type AgendaRow,
+} from './core/src/lib/components/event-form/agenda-rows'
+// ── records UI (appended; plan/phase-crm.md C2, coreApi 1.6.0) ─────────────────────────────────────
+// The core's generic table, board, toolbar and record page (after Attio's), over one serialisable view
+// model. Presentational: a module maps its own tools onto RecordAttribute / RecordRow / ViewState and
+// handles the callbacks; the kernel decides how records look. The CRM is the first client.
+export {
+  RecordsTable,
+  RecordsBoard,
+  RecordsToolbar,
+  RecordPage,
+  RecordTimeline,
+  RecordFields,
+  RecordHighlights,
+  RecordLists,
+  RelatedRecords,
+  ValueDisplay,
+  ValueEditor,
+  EditPopover,
+  OptionPicker,
+  AttributeTypeIcon,
+  RECORD_TABS,
+  ATTRIBUTE_TYPES,
+  FILTER_OPERATORS,
+  RECORD_COLORS,
+  TIMELINE_KINDS,
+  OPERATORS_BY_TYPE,
+  UNARY_OPERATORS,
+  applyView,
+  clauseIsComplete,
+  compareValues,
+  matches,
+  moveColumn,
+  newClause,
+  operandKind,
+  resizeColumn,
+  sortBy,
+  toggleColumn,
+  viewsDiffer,
+  withOperator,
+  formatCurrency,
+  formatDate,
+  operatorLabel,
+  TONE as RECORD_TONE,
+  valueText,
+  type AttributeConfigs,
+  type AttributeSuggestion,
+  type AttributeType,
+  type FilterClause,
+  type FilterOperator,
+  type FilterValue,
+  type MemberRef,
+  type OperandKind,
+  type PickerOption,
+  type RecordAttribute,
+  type RecordColor,
+  type RecordListEntry,
+  type RecordRef,
+  type RecordRow,
+  type RecordTab,
+  type RecordValue,
+  type RelatedGroup,
+  type SavedView,
+  type SearchMembers,
+  type SearchRecords,
+  type SelectOption,
+  type SortClause,
+  type SortDirection,
+  type Stage,
+  type TimelineItem,
+  type TimelineKind,
+  type ValueOf,
+  type ViewColumn,
+  type ViewKind,
+  type ViewState,
+} from './core/src/lib/components/records'
+// ── appended (the one title slot, owner 2026-12-20) ───────────────────────────────────────────
+/**
+ * The title row alone (mark, h1, "?", status pill, actions): the pane's first 64px row. A module
+ * with a second sidebar (Messages' conversation list) heads that sidebar with it (`class="px-6"`
+ * plus a hairline) so its title sits exactly where `PageHeader` puts every other area's.
+ */
+export { default as PageTitle } from './core/src/lib/components/page/page-title.svelte'
+// ── appended (calendar redesign, owner 2026-12-19): shadcn-svelte's own parts, the standard library ──
+/**
+ * The registry components a form or settings page composes from (https://www.shadcn-svelte.com/docs/components):
+ * Select (drop-downs), Switch, Command (+ Popover: the combobox), Toggle Group, Field (label, description,
+ * separator, horizontal rows), Button Group, Badge. Inside a Dialog (z-[60]) give Select/Popover content
+ * `class="z-[70]"`. The guest picker's contacts answer is `GuestSuggestion` (email.recipient_suggest's shape).
+ */
+export * as Select from './core/src/lib/components/ui/select'
+export { Switch } from './core/src/lib/components/ui/switch'
+export * as Command from './core/src/lib/components/ui/command'
+export * as ToggleGroup from './core/src/lib/components/ui/toggle-group'
+export * as Field from './core/src/lib/components/ui/field'
+export * as ButtonGroup from './core/src/lib/components/ui/button-group'
+export { Badge } from './core/src/lib/components/ui/badge'
+export type { GuestSuggestion } from './core/src/lib/components/event-form/email-guest'

@@ -113,7 +113,6 @@
         <Button
           href={resolve('/(nucleus)/settings/org/[id]', { id: p.id })}
           variant="outline"
-          size="sm"
           data-testid="org-seat-profile"
           >{m.org_open_profile()}<span class="sr-only">: {p.name}</span></Button
         >
@@ -121,7 +120,6 @@
           <Button
             type="button"
             variant="outline"
-            size="sm"
             aria-expanded={editing === p.id}
             aria-controls={formId}
             data-testid="org-seat-edit"
@@ -201,8 +199,8 @@
             </fieldset>
           {/if}
           <div class="flex flex-wrap gap-2">
-            <Button type="submit" size="sm" data-testid="org-seat-save">{m.org_save_seat()}</Button>
-            <Button type="button" variant="ghost" size="sm" onclick={() => (editing = null)}
+            <Button type="submit" data-testid="org-seat-save">{m.org_save_seat()}</Button>
+            <Button type="button" variant="ghost" onclick={() => (editing = null)}
               >{m.coworkers_cancel()}</Button
             >
           </div>

@@ -1,6 +1,7 @@
 <script lang="ts">
   import LoaderCircle from '@lucide/svelte/icons/loader-circle'
   import ErrorNotice from '../error-notice.svelte'
+  import { Button } from '../ui/button'
   import {
     formatEur,
     registryPhone,
@@ -182,9 +183,7 @@
 
   const inputClass =
     'focus:border-foreground mt-1 h-10 w-full border-0 border-b border-foreground/25 bg-transparent px-1 text-base text-foreground outline-none disabled:opacity-50'
-  const primary =
-    'h-11 bg-primary px-8 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50'
-  const quiet = 'text-xs text-muted-foreground hover:text-foreground'
+  const quiet = 'text-muted-foreground'
 </script>
 
 <div class="w-full text-left" data-testid="domain-buy">
@@ -204,17 +203,17 @@
           required
           autocomplete="off"
           spellcheck="false"
-          placeholder="yourcompany"
+          placeholder={m.domains_placeholder_name()}
           class={inputClass}
           disabled={searching}
         />
       </label>
-      <button type="submit" class={primary} disabled={searching}>
+      <Button type="submit" disabled={searching}>
         {#if searching}<LoaderCircle
             class="mx-auto size-4 animate-spin"
             strokeWidth={1.75}
           />{:else}{m.domains_search()}{/if}
-      </button>
+      </Button>
     </form>
     {#if results}
       {#if results.length === 0}
@@ -231,14 +230,14 @@
                   <span class="text-sm tabular-nums text-muted-foreground"
                     >{m.domains_per_year({ price: formatEur(r.priceCents) })}</span
                   >
-                  <button
-                    type="button"
-                    class="text-sm font-medium underline-offset-4 hover:underline"
+                  <Button
+                    variant="link"
+                    class="h-auto px-0 text-sm"
                     aria-label={m.domains_choose_name({ name: r.name })}
                     onclick={() => choose(r)}
                   >
                     {m.domains_choose()}
-                  </button>
+                  </Button>
                 </span>
               {:else}
                 <span class="text-sm text-muted-foreground"
@@ -331,10 +330,10 @@
         <input bind:value={region} autocomplete="address-level1" class={inputClass} />
       </label>
       <div class="flex items-center justify-between gap-4 sm:col-span-2">
-        <button type="button" class={quiet} onclick={() => (stage = 'search')}
-          >{m.domains_another_name()}</button
+        <Button variant="ghost" class={quiet} onclick={() => (stage = 'search')}
+          >{m.domains_another_name()}</Button
         >
-        <button type="submit" class={primary}>{m.member_welcome_continue()}</button>
+        <Button type="submit">{m.member_welcome_continue()}</Button>
       </div>
     </form>
   {:else if stage === 'confirm' && chosen}
@@ -350,20 +349,20 @@
         <li>{m.domains_registered_to({ organization: organization.trim() })}</li>
       </ul>
       <div class="mt-8 flex items-center justify-between gap-4">
-        <button
-          type="button"
+        <Button
+          variant="ghost"
           class={quiet}
           disabled={buying}
           onclick={() => (stage = 'registrant')}
         >
           {m.domains_change_details()}
-        </button>
-        <button type="button" class={primary} disabled={buying} onclick={() => void buy()}>
+        </Button>
+        <Button disabled={buying} onclick={() => void buy()}>
           {#if buying}<LoaderCircle
               class="mx-auto size-4 animate-spin"
               strokeWidth={1.75}
             />{:else}{m.domains_buy_for({ price })}{/if}
-        </button>
+        </Button>
       </div>
     </div>
   {/if}

@@ -2,14 +2,27 @@ import type { VoiceFailure } from './voice-message'
 import { m } from '../paraglide/messages.js'
 import { chosenMicrophoneMessage } from './microphone'
 
+/** The failure sentences, read in the reader's language at each use. */
 export const VOICE_FAILURE_TEXT = {
-  permission: 'Microphone permission denied',
-  microphone: "Couldn't access the microphone",
-  recorder: 'Recording failed',
-  interrupted: 'The recording was interrupted',
-  empty: 'No speech detected',
-  transcribe: "Couldn't transcribe the recording",
-} as const
+  get permission() {
+    return m.voice_failure_permission()
+  },
+  get microphone() {
+    return m.voice_failure_microphone()
+  },
+  get recorder() {
+    return m.voice_failure_recorder()
+  },
+  get interrupted() {
+    return m.voice_failure_interrupted()
+  },
+  get empty() {
+    return m.voice_failure_empty()
+  },
+  get transcribe() {
+    return m.voice_failure_transcribe()
+  },
+}
 
 /**
  * The plain sentence for a failed voice message. The server's own words are shown only where
@@ -26,6 +39,8 @@ export function voiceFailureMessage(failure: VoiceFailure): string {
     case 'microphone':
     case 'empty':
       return VOICE_FAILURE_TEXT[failure.reason]
+    case 'no-microphone':
+      return m.voice_no_microphone()
     case 'chosen-microphone':
       return chosenMicrophoneMessage(failure.detail ?? null)
     case 'request':

@@ -76,6 +76,12 @@ export type ModuleHosting = {
   targetError(message: string, options?: { cause?: unknown }): Error
   /** Which host failure an error is (see HostingFailure). */
   failureOf(err: unknown): HostingFailure
+  /**
+   * Appended (coreApi 1.9.0): eigenEnterprise's DataForSEO account, paid from the credit (see
+   * HostedDataForSeo below). Optional because a core before 1.9.0 has none: read it with
+   * `hostedDataForSeoOf(ctx)`, which fails loud there.
+   */
+  dataforseo?: HostedDataForSeo
 }
 
 /** The registrant form's prefill: what the core knows about the company and the person buying. */
@@ -164,6 +170,32 @@ export type EeSourceTree = {
 
 /** One text file from a mirror at a rev (GET /v1/sources/file). */
 export type EeSourceFile = { path: string; size: number; content: string }
+
+/** The files at a rev holding any of the searched texts, with which ones: the core's SourceGrep (appended, coreApi 1.1). */
+export type EeSourceGrep = { files: Array<{ path: string; matches: string[] }> }
+
+/** A git identity for a commit ee makes: the core's GitPerson (appended, coreApi 1.1). */
+export type EeGitPerson = { name: string; email: string }
+
+/** Can ee push to the branch? `denied`: the credential lacks write access. The core's SourceWriteCheck (appended, coreApi 1.1). */
+export type EeSourceWriteCheck = { ok: boolean; message: string | null; denied: boolean }
+
+/**
+ * ee's problem types for a source commit (appended, coreApi 1.1): an `EeFailure` of kind `server`
+ * carries one of these as `type`. stale = the branch moved since the fetch; syntax = a changed file
+ * does not parse; pushDenied = the credential has no write access (read-only deploy key, App without
+ * contents:write); pushRefused = the remote's own rule (a protected branch); pushRejected = not a
+ * fast-forward; pushFailed = anything else; invalid = a malformed change.
+ */
+export const SOURCE_PROBLEM = {
+  stale: 'urn:ee:source_stale',
+  syntax: 'urn:ee:source_syntax',
+  pushDenied: 'urn:ee:push_denied',
+  pushRefused: 'urn:ee:push_refused',
+  pushRejected: 'urn:ee:push_rejected',
+  pushFailed: 'urn:ee:push_failed',
+  invalid: 'urn:ee:source_invalid',
+} as const
 
 export type EeEvent = {
   id: string
@@ -306,7 +338,8 @@ export type ModuleEe = {
   catalog(): Promise<EeCatalog>
   sourceContract(i: { name: string; rev: string }): Promise<EeRepoContract>
   sourceTree(i: { name: string; rev: string; depth: number }): Promise<EeSourceTree>
-  sourceFile(i: { name: string; rev: string; path: string }): Promise<EeSourceFile>
+  /** `max`: bytes, up to 524288 (appended, coreApi 1.1); 64 KB when absent. */
+  sourceFile(i: { name: string; rev: string; path: string; max?: number }): Promise<EeSourceFile>
   events(workload: string): Promise<{ workload: string; events: EeEvent[] }>
   logs(workload: string): Promise<{ workload: string; lines: string[] }>
   deploys(workload: string): Promise<{ workload: string; deploys: EeDeploy[] }>
@@ -318,6 +351,27 @@ export type ModuleEe = {
   setSecret(i: { workload: string; name: string; value: string; author: string }): Promise<{ ok: true; reconcileError: string | null }>
   revealSecret(i: { workload: string; name: string; author: string }): Promise<{ value: string }>
   deleteSecret(i: { workload: string; name: string; author: string }): Promise<{ ok: true; reconcileError: string | null }>
+  // ── appended (coreApi 1.1): commit to an app's repo (SEO "Apply") ──
+  /** Exact, case-sensitive search of the mirror at a rev (git grep -F): 1..10 one-line texts, at most 20 files, most matches first. */
+  grepSource(i: { name: string; rev: string; texts: string[] }): Promise<EeSourceGrep>
+  /**
+   * Commit `files` onto `base` in the mirror and push it to `ref`, never forced, with the credential a
+   * fetch uses (deploy key or token). Refusals carry a SOURCE_PROBLEM type.
+   */
+  commitSource(i: {
+    name: string
+    url: string
+    ref: string
+    token?: string
+    deployKeyId?: string
+    base: string
+    files: Array<{ path: string; content: string }>
+    message: string
+    author: EeGitPerson
+    coAuthor?: EeGitPerson
+  }): Promise<{ commit: string }>
+  /** A dry-run push of the mirror's head of `ref` to `ref`. */
+  checkSourceWrite(i: { name: string; url: string; ref: string; token?: string; deployKeyId?: string }): Promise<EeSourceWriteCheck>
 }
 
 /** The ee calls the hostname-target rule makes; a module passes its own (the host's ee, or a test's fake). */
@@ -423,4 +477,89 @@ export function previewsOf(ctx: OfficialModuleContext): ModulePreviews {
   const previews = (ctx as OfficialModuleContext & Partial<WithPreviews>).previews
   if (!previews) throw new Error(`module ${ctx.moduleId}: its context has no app previews (the core's module host injects ctx.previews)`)
   return previews
+}
+
+// ── appended (coreApi 1.9.0): eigenEnterprise's DataForSEO account, paid from the credit ─────────
+// (plan/phase-seo-modules.md §3.3, decision S8). A hosted company sends its DataForSEO requests
+// through eigenEnterprise Cloud, which holds one DataForSEO account and charges each request to the
+// company's prepaid credit at DataForSEO's price + the AI markup. The host makes the call with the
+// box's own token (the module never sees it) and keeps the fresh credit statement each answer brings.
+
+/**
+ * Why the Cloud (or the host) refused: `not_hosted` = this server has no hosting connection
+ * (self-hosted: the company's own DataForSEO login is the only way); `unauthorized` = the Cloud did
+ * not accept the box's token; `bad_request` / `path_not_allowed` = the request is malformed or not
+ * one the Cloud passes on; `not_included` = the plan has no SEO; `out_of_credit` / `payment_due` =
+ * the credit is used up / an invoice is unpaid; `not_configured` / `no_rate` = the Cloud has no
+ * DataForSEO account / no exchange rate today; `upstream` = DataForSEO did not answer.
+ */
+export const HOSTED_DATAFORSEO_REFUSALS = [
+  'not_hosted',
+  'unauthorized',
+  'bad_request',
+  'path_not_allowed',
+  'not_included',
+  'out_of_credit',
+  'payment_due',
+  'not_configured',
+  'no_rate',
+  'upstream',
+] as const
+export type HostedDataForSeoCode = (typeof HOSTED_DATAFORSEO_REFUSALS)[number]
+
+/** Whether this company can use eigenEnterprise's DataForSEO account now, and its price. */
+export type HostedDataForSeoAvailability =
+  /** `markup`: the factor on DataForSEO's USD price (1.2 = +20 %); `usdToEur`: today's ECB rate. Charged = cost × markup × usdToEur. */
+  | { ok: true; markup: number; usdToEur: number }
+  /** `reason`: the plain English sentence people see (a module may word its own by `code`). */
+  | { ok: false; code: HostedDataForSeoCode; reason: string }
+
+/** One DataForSEO request: `path` as on DataForSEO's API (the Cloud passes only its allowed list on). */
+export type HostedDataForSeoRequest = { method: 'GET' | 'POST'; path: string; body?: unknown }
+
+/** DataForSEO's answer as it sent it (`status`, `envelope`), its cost in USD and what the credit was charged in EUR. */
+export type HostedDataForSeoAnswer = { status: number; envelope: unknown; costUsd: number; chargedEur: number }
+
+export type HostedDataForSeo = {
+  /** Asks the Cloud (no charge). Self-hosted: `{ ok: false, code: 'not_hosted' }`. Throws when the Cloud cannot be reached or answers out of contract. */
+  available(): Promise<HostedDataForSeoAvailability>
+  /**
+   * Sends one request through the Cloud; paid from the credit. A refusal throws a
+   * `HostedDataForSeoRefusal` (read it with `hostedDataForSeoRefusalOf(err)`); a Cloud that cannot be
+   * reached or answers out of contract throws a plain Error. Live calls can take up to two minutes.
+   */
+  send(req: HostedDataForSeoRequest): Promise<HostedDataForSeoAnswer>
+}
+
+/** The refusal `send` throws (the host throws this class; read it across bundles with `hostedDataForSeoRefusalOf`). */
+export class HostedDataForSeoRefusal extends Error {
+  constructor(
+    readonly code: HostedDataForSeoCode,
+    message: string,
+  ) {
+    super(message)
+    this.name = 'HostedDataForSeoRefusal'
+  }
+}
+
+/**
+ * The refusal an error is, else null. By shape, not `instanceof`: a module bundle's vendored copy of
+ * the class is not the host's.
+ */
+export function hostedDataForSeoRefusalOf(err: unknown): { code: HostedDataForSeoCode; reason: string } | null {
+  if (!(err instanceof Error) || err.name !== 'HostedDataForSeoRefusal') return null
+  const code = (err as Error & { code?: unknown }).code
+  return (HOSTED_DATAFORSEO_REFUSALS as readonly unknown[]).includes(code) ? { code: code as HostedDataForSeoCode, reason: err.message } : null
+}
+
+/**
+ * eigenEnterprise's DataForSEO account (`ctx.hosting.dataforseo`); throws when the host injected none
+ * (a core before coreApi 1.9.0: require ^1.9.0 in release.json).
+ */
+export function hostedDataForSeoOf(ctx: OfficialModuleContext): HostedDataForSeo {
+  const hosting = (ctx as OfficialModuleContext & Partial<WithHosting>).hosting
+  const dataforseo = hosting?.dataforseo
+  if (!dataforseo)
+    throw new Error(`module ${ctx.moduleId}: its context has no hosted DataForSEO (the core's module host injects ctx.hosting.dataforseo from coreApi 1.9.0)`)
+  return dataforseo
 }

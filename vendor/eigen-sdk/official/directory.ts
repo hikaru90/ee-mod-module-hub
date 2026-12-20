@@ -67,3 +67,47 @@ export function accountNamesOf(ctx: OfficialModuleContext): ModuleAccountNames {
   if (!names) throw new Error(`module ${ctx.moduleId}: its context has no account names (the core's module host injects ctx.accountNames)`)
   return names
 }
+
+// ── privacy mode (appended, phase-privacy-mode.md P5) ───────────────────────────────────────────
+/**
+ * Privacy mode as the core rules it ($lib/server/privacy): a company switch the owner or an admin
+ * sets (settings.privacy_mode_set). While it is on, no member email address is shown where people
+ * are listed or picked, and every human member not on the admin's shown list is a hidden person:
+ * left out of people lists, "Hidden person" without a picture where their name sits on content.
+ * AI co-workers are never hidden; the viewer is never hidden from themself. Off: every helper
+ * returns its input unchanged. A module applies it wherever it shows people to people (a people
+ * directory, pickers, share targets, presence, names on content) — never to mention resolution,
+ * notifications, invites or mail delivery, which keep reading `directoryOf(ctx).members()`.
+ */
+export type ModulePrivacyView = {
+  readonly on: boolean
+  /** A human member hidden from this viewer (never a co-worker, never the viewer, never with the mode off). */
+  isHidden(id: string): boolean
+  /** A people list as shown: hidden people dropped, every email null. Off: the same people. */
+  presentPeople<T extends { id: string; email: string }>(list: readonly T[]): Array<Omit<T, 'email'> & { email: string | null }>
+  /** A people list without emails, hidden people dropped. Off: unchanged. */
+  visiblePeople<T extends { id: string }>(list: readonly T[]): T[]
+  /** Off: name, else email (as before). On: "Hidden person" for a hidden one; a shown person's name, never their email. */
+  displayName(person: { id: string; name: string | null | undefined; email?: string | null }): string
+  /** An id → name map with hidden people masked. Off: the same map. */
+  maskNames(names: ReadonlyMap<string, string>): Map<string, string>
+  /** A person's picture as shown: null for a hidden person. */
+  imageOf(id: string, image: string | null): string | null
+  /** {id, name, image?} as shown: a hidden person's name masked, picture dropped. */
+  maskPerson<T extends { id: string; name: string; image?: string | null }>(person: T): T
+}
+
+export type ModulePrivacy = {
+  /** The rule as it stands now for one viewer (null: no viewer — background work, company-wide output). */
+  forViewer(viewerId: string | null): Promise<ModulePrivacyView>
+}
+
+/** What the host adds to a module's context for privacy mode. */
+export type WithPrivacy = { privacy: ModulePrivacy }
+
+/** The privacy-mode service of this module's context; throws when the host injected none. */
+export function privacyOf(ctx: OfficialModuleContext): ModulePrivacy {
+  const privacy = (ctx as OfficialModuleContext & Partial<WithPrivacy>).privacy
+  if (!privacy) throw new Error(`module ${ctx.moduleId}: its context has no privacy service (the core's module host injects ctx.privacy)`)
+  return privacy
+}

@@ -299,6 +299,17 @@ export function guestAgendaClient(linkToken: string): AgendaClient {
   }
 }
 
+/** A planned meeting its organiser changes from the calls page: calls.cancel (wish 20c4a0ab) over /api/calls/[id]/cancel. */
+export type MeetingsClient = {
+  cancel(id: string): Promise<CallDto>
+}
+
+export function meetingsClient(): MeetingsClient {
+  return {
+    cancel: (id) => call(`${at(id)}/cancel`, { method: 'POST' }),
+  }
+}
+
 export function callsClient(): CallsClient {
   return {
     start: (input) => call('/api/calls', { method: 'POST', body: JSON.stringify(input) }),

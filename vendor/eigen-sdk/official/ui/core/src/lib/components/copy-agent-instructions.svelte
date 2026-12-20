@@ -1,6 +1,7 @@
 <script lang="ts">
   import Check from '@lucide/svelte/icons/check'
   import Copy from '@lucide/svelte/icons/copy'
+  import { Button } from './ui/button'
   import { agentInstructions, type AgentReport } from '../errors/agent-report'
   import { m } from '../paraglide/messages.js'
   import { cn } from '../utils'
@@ -47,12 +48,10 @@
   }
 </script>
 
-<button
-  type="button"
-  class={cn(
-    'inline-flex items-center gap-1 rounded text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-    className,
-  )}
+<Button
+  variant="ghost"
+  size="xs"
+  class={cn('text-muted-foreground', className)}
   onclick={copy}
   aria-describedby={hintId}
   data-testid="copy-agent-instructions"
@@ -62,7 +61,7 @@
   {:else}
     <Copy class="size-3" aria-hidden="true" /> {m.ui_copy_agent_button()}
   {/if}
-</button>
+</Button>
 <p id={hintId} class="text-xs text-muted-foreground" role="status" data-testid="copy-agent-instructions-hint">
   {#if copied}
     {m.ui_copy_agent_hint_copied()}

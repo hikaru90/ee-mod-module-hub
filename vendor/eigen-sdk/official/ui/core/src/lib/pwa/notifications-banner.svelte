@@ -6,6 +6,7 @@
   import ErrorNotice from '../components/error-notice.svelte'
   import { Button } from '../components/ui/button'
   import type { ShownError } from '../errors/agent-report'
+  import { m } from '../paraglide/messages.js'
   import { postSubscribe, shownPushFailure, subscribeToPush } from '../push/client'
   import {
     pushPromptDismissKey,
@@ -136,17 +137,15 @@
   <div
     class="sticky top-0 z-30 flex shrink-0 items-center gap-2 border-b border-border bg-background px-3 py-2 text-[13px]"
     role="status"
-    aria-label="Notifications on this device"
+    aria-label={m.pwa_banner_region()}
     data-testid="push-banner"
     data-state={promptState}
   >
     <BellOff class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
     <p class="min-w-0">
-      <span class="font-medium">Notifications are blocked.</span>
+      <span class="font-medium">{m.pwa_banner_blocked_sentence()}</span>
       <span class="text-muted-foreground">
-        {standalone
-          ? 'Allow notifications for this app in your phone’s settings to get messages, reminders and tasks here.'
-          : 'Allow notifications for this site in your browser’s settings to get messages, reminders and tasks here.'}
+        {standalone ? m.pwa_banner_allow_app_long() : m.pwa_banner_allow_site_long()}
       </span>
     </p>
   </div>
@@ -159,41 +158,36 @@
         'fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm shadow-lg',
     ]}
     role={variant === 'floating' ? 'region' : undefined}
-    aria-label={variant === 'floating' ? 'Notifications on this device' : undefined}
+    aria-label={variant === 'floating' ? m.pwa_banner_region() : undefined}
     data-testid="push-banner"
     data-state={promptState}
   >
     <BellRing class="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
     <div class="min-w-0 flex-1">
       {#if promptState === 'ask'}
-        <p class="font-medium">Turn on notifications on this device</p>
+        <p class="font-medium">{m.pwa_banner_ask_title()}</p>
         <p class="mt-0.5 text-muted-foreground">
-          {variant === 'sidebar'
-            ? 'Direct messages, @mentions and replies to your threads.'
-            : 'Messages, reminders and tasks reach this device once notifications are on here.'}
+          {variant === 'sidebar' ? m.pwa_banner_ask_sidebar() : m.pwa_banner_ask_floating()}
         </p>
         <Button
-          size="sm"
           class="mt-2"
           disabled={busy}
           onclick={turnOn}
           data-testid="push-banner-enable"
         >
-          {busy ? 'Turning on…' : 'Turn on notifications'}
+          {busy ? m.pwa_banner_turning_on() : m.pwa_banner_turn_on()}
         </Button>
       {:else if promptState === 'install-first'}
-        <p class="font-medium">Install the app for notifications</p>
+        <p class="font-medium">{m.pwa_banner_install_first_title()}</p>
         <p class="mt-0.5 text-muted-foreground">
-          On iPhone and iPad, tap Share, then <span class="font-medium text-foreground"
-            >Add to Home Screen</span
-          >, and open the app from there.
+          {#each m.pwa_banner_install_first_body({ action: '\u0001' }).split('\u0001') as part, i (i)}{#if i > 0}<span
+                class="font-medium text-foreground">{m.pwa_banner_add_to_home_screen()}</span
+              >{/if}{part}{/each}
         </p>
       {:else if promptState === 'denied'}
-        <p class="font-medium">Notifications are blocked</p>
+        <p class="font-medium">{m.pwa_banner_blocked_title()}</p>
         <p class="mt-0.5 text-muted-foreground">
-          {standalone
-            ? 'Allow notifications for this app in your phone’s settings to get messages here.'
-            : 'Allow notifications for this site in your browser’s settings to get messages here.'}
+          {standalone ? m.pwa_banner_allow_app() : m.pwa_banner_allow_site()}
         </p>
       {/if}
       {#if error}
@@ -207,13 +201,14 @@
       {/if}
     </div>
     {#if variant !== 'inline'}
-      <button
-        type="button"
-        class="-mt-1 -mr-1 grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground hover:text-foreground"
-        aria-label="Not now"
-        title="Not now"
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        class="-mt-1 -mr-1 shrink-0 text-muted-foreground"
+        aria-label={m.pwa_banner_not_now()}
+        title={m.pwa_banner_not_now()}
         data-testid="push-banner-dismiss"
-        onclick={dismiss}><X class="size-3.5" aria-hidden="true" /></button
+        onclick={dismiss}><X class="size-3.5" aria-hidden="true" /></Button
       >
     {/if}
   </div>

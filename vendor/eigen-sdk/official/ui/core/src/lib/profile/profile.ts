@@ -13,6 +13,18 @@ export const PROFILE_STEP_PATH = '/welcome/profile'
 /** The picture every profile stores: a square WebP of this many pixels. */
 export const AVATAR_SIZE = 256
 
+/** How every stored profile picture is served: the server converts uploads to WebP. */
+export const AVATAR_MIME = 'image/webp'
+
+/** What an avatar upload may be sent as; the browser editors send PNG (every browser encodes it). */
+export const AVATAR_UPLOAD_MIMES = ['image/png', 'image/jpeg', 'image/webp'] as const
+
+/** A cropped 256 px PNG is at most ~260 KB; anything this big was not made by an editor. */
+export const MAX_AVATAR_BYTES = 1024 * 1024
+
+/** The base64 length of the largest accepted avatar (the tools' input limit). */
+export const MAX_AVATAR_BASE64 = Math.ceil(MAX_AVATAR_BYTES / 3) * 4 + 4
+
 export const MAX_NAME_LENGTH = 50
 
 const SHA256 = /^[0-9a-f]{64}$/

@@ -61,14 +61,16 @@ export function createIslandHostApi(deps: IslandHostDeps): IslandHostApi {
       const { island: _island, ...rest } = deps.pageData()
       return rest
     },
-    submit: async (form, submitter) => {
+    submit: async (form, submitter, captured) => {
       // As use:enhance: the submitter's formaction wins, its name/value goes with the data.
       const own =
         submitter && submitter.hasAttribute('formaction')
           ? (submitter as HTMLButtonElement).formAction
           : form.action
       const action = deps.actionUrl ? deps.actionUrl(own) : own
-      const body = submitter ? new FormData(form, submitter) : new FormData(form)
+      // The data enhance captured at submit time: by now the island's submit callback may have
+      // disabled the submitter, and a disabled button is left out of a FormData built now.
+      const body = captured ?? (submitter ? new FormData(form, submitter) : new FormData(form))
       const response = await deps.fetch(action, {
         method: 'POST',
         body,

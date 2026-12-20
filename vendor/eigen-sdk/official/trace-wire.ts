@@ -8,14 +8,14 @@ import {
   SPAN_OUTCOMES,
   VERSION_SHAPE,
   VIAS,
-} from './published/trace-hub/wire'
+} from './trace-sets'
 
 /**
- * The Tier A trace wire (plan/traces-phone-home.md §2), published by trace-hub
- * (published/trace-hub/wire.ts): the strict schema a box's exporter sends with and the hub parses
+ * The Tier A trace wire (plan/traces-phone-home.md §2), its sets in
+ * ./trace-sets.ts: the strict schema a box's exporter sends with and the hub parses
  * with — the allowlist on both ends, so an extra key anywhere is refused. Three of its closed sets
- * are the core's vocabulary (run kinds, error codes, log contexts): the core passes its own, a hub
- * module gets them from its host (`hubServices(ctx).traceVocabulary()`).
+ * are the core's vocabulary (run kinds, error codes, log contexts): the core passes its own (a module
+ * gets them as `ctx.traces`, box-traces.ts). Traces stay private: nothing sends this wire anywhere now.
  */
 
 export type TraceVocabulary<R extends readonly string[] = readonly string[], E extends readonly string[] = readonly string[]> = {

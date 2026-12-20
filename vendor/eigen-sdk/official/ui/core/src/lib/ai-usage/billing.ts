@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { m } from '../paraglide/messages.js'
 
 /**
  * eigenInference on the hosted plan (fleet feature `aiUsage`): the hosting pays the provider and
@@ -41,5 +42,5 @@ export function formatAiEur(eur: number): string {
 
 /** How the invoiced amount is made, in one sentence. */
 export function billingLine(billing: AiBilling): string {
-  return `Invoiced in EUR: provider cost × ${billing.markup}, at 1 USD = ${billing.usdToEur} EUR (rate of ${billing.rateDay}).`
+  return m.ai_usage_billing_line({ markup: billing.markup, rate: billing.usdToEur, day: billing.rateDay })
 }

@@ -103,41 +103,33 @@
 <div class="space-y-4">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div
-      class="inline-flex rounded-full bg-muted p-1"
+      class="inline-flex gap-0.5 rounded-full bg-muted p-0.5"
       role="group"
       aria-label={m.org_view_toggle_label()}
       data-testid="org-view-toggle"
     >
-      <button
-        type="button"
+      <Button
+        variant={view === 'diagram' ? 'secondary' : 'ghost'}
+        size="xs"
         aria-pressed={view === 'diagram'}
         data-testid="org-view-diagram"
         onclick={() => (view = 'diagram')}
-        class={[
-          'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors',
-          view === 'diagram'
-            ? 'bg-card text-foreground shadow-xs'
-            : 'text-muted-foreground hover:text-foreground',
-        ]}
+        class={view === 'diagram' ? '' : 'text-muted-foreground hover:text-foreground'}
       >
         <Network class="size-3.5" aria-hidden="true" />
         {m.org_view_diagram()}
-      </button>
-      <button
-        type="button"
+      </Button>
+      <Button
+        variant={view === 'list' ? 'secondary' : 'ghost'}
+        size="xs"
         aria-pressed={view === 'list'}
         data-testid="org-view-list"
         onclick={() => (view = 'list')}
-        class={[
-          'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors',
-          view === 'list'
-            ? 'bg-card text-foreground shadow-xs'
-            : 'text-muted-foreground hover:text-foreground',
-        ]}
+        class={view === 'list' ? '' : 'text-muted-foreground hover:text-foreground'}
       >
         <List class="size-3.5" aria-hidden="true" />
         {m.org_view_list()}
-      </button>
+      </Button>
     </div>
   </div>
 
@@ -232,7 +224,6 @@
             <Button
               href={resolve('/(nucleus)/settings/org/[id]', { id: p.id })}
               variant="outline"
-              size="sm"
               data-testid="org-seat-profile"
               >{m.org_open_profile()}<span class="sr-only">: {p.name}</span></Button
             >
@@ -240,7 +231,6 @@
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 aria-expanded={editing === p.id}
                 aria-controls={formId}
                 data-testid="org-seat-edit"
@@ -316,13 +306,12 @@
                 </fieldset>
               {/if}
               <div class="flex flex-wrap gap-2">
-                <Button type="submit" size="sm" data-testid="org-seat-save"
+                <Button type="submit" data-testid="org-seat-save"
                   >{m.org_save_seat()}</Button
                 >
                 <Button
                   type="button"
                   variant="ghost"
-                  size="sm"
                   onclick={() => (editing = null)}>{m.coworkers_cancel()}</Button
                 >
               </div>

@@ -39,3 +39,33 @@ export const hostnameSchema = z
 export function registrableDomainOf(host: string): string | null {
   return getDomain(host, { allowPrivateDomains: true })
 }
+
+// ── CRM groundwork (appended): an organisation's domain (plan/phase-crm.md C0) ──────────────────
+import { addressHost, isFreeMailDomain } from './brain-intake'
+
+/**
+ * The registrable domain of what a person or module typed for a company's web presence: a bare
+ * domain, a host (`www.acme.com`, `shop.acme.co.uk`), a URL (`https://www.acme.com/about`) or an email
+ * address (`jane@mail.acme.com`). Structural: NFKC, lower case, scheme / path / port / trailing dot
+ * cut, IDN to punycode, then the public suffix list. Throws when nothing registrable is left.
+ */
+export function normalizeDomain(input: string): string {
+  const raw = input.normalize('NFKC').trim().toLowerCase()
+  let host = raw.includes('@') && !raw.includes('/') ? addressHost(raw) : raw
+  host = host.replace(/^[a-z][a-z0-9+.-]*:\/\//, '').split(/[/?#]/, 1)[0]!.replace(/^[^@]*@/, '').replace(/:\d+$/, '').replace(/\.$/, '')
+  let ascii: string
+  try {
+    ascii = new URL(`http://${host}`).hostname
+  } catch {
+    throw new Error(`"${input}" is not a domain.`)
+  }
+  const domain = ascii.length > 0 && isHostname(ascii) ? registrableDomainOf(ascii) : null
+  if (!domain) throw new Error(`"${input}" is not a domain.`)
+  return domain
+}
+
+/** The organisation domain of an input (normalizeDomain), or null when it is a free-mail domain (gmail.com, web.de, yahoo.* …). */
+export function organisationDomainOf(input: string): string | null {
+  const domain = normalizeDomain(input)
+  return isFreeMailDomain(domain) ? null : domain
+}

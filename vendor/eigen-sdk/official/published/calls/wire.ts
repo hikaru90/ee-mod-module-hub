@@ -55,6 +55,8 @@ export type ScheduleResult = {
   invitations: GuestInvitation[]
   /** Company email is set up; false → nothing was emailed, the links are there to copy. */
   mailConfigured: boolean
+  /** Which way the invitations went (wish 69d2a3f1): the host's own mailbox (in their Sent), company mail, or none. */
+  sentFrom: 'mailbox' | 'company' | null
   /**
    * Wish 1f63200c: the call in its host's calendar — placed, Calendar not running here (`off`),
    * or the calendar refused (the call stands; the sentence says why it is not in the calendar).
@@ -106,7 +108,8 @@ export type CallDto = {
   title: string
   startedBy: string
   startedByName: string
-  state: 'scheduled' | 'ringing' | 'active' | 'ended' | 'missed' | 'declined'
+  /** cancelled: a planned meeting its organiser called off (calls.cancel). */
+  state: 'scheduled' | 'ringing' | 'active' | 'ended' | 'missed' | 'declined' | 'cancelled'
   startedAt: string
   /** When someone other than the caller first joined (the call's duration starts here). */
   answeredAt: string | null

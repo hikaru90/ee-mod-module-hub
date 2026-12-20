@@ -78,3 +78,30 @@ export function companySiteOf(ctx: OfficialModuleContext): ModuleCompanySite {
   if (!site) throw new Error(`module ${ctx.moduleId}: its context has no company-site service (the core's module host injects ctx.companySite)`)
   return site
 }
+
+// ── appended (CRM groundwork): what the company's hosting plan includes ───────────────────────────
+
+/** A paid feature a plan includes or not (the core's PlanLimits booleans, src/lib/plan/plan.ts). */
+export type PlanFeature = 'coworkers' | 'backups' | 'crm' | 'seo'
+
+/**
+ * The company's hosting plan as a module asks it (the core's plan gate, src/lib/server/plan/gate.ts).
+ * A self-hosted or comped company has no plan: every feature is included. A plan that went back to
+ * Free deletes nothing: a module refuses new writes only, and reading and exporting what is there
+ * keep working.
+ */
+export type ModulePlan = {
+  /** Whether the plan includes `feature` now (it changes with the number of people). */
+  includes(feature: PlanFeature): Promise<boolean>
+  /** Throws the core's refusal (tool error `plan_limit`, details `{ limit: feature }`, the plan's own message) when it does not. */
+  assertIncluded(feature: PlanFeature): Promise<void>
+}
+
+export type WithPlan = { plan: ModulePlan }
+
+/** The plan service of this module's context; throws when the host injected none. */
+export function planOf(ctx: OfficialModuleContext): ModulePlan {
+  const plan = (ctx as OfficialModuleContext & Partial<WithPlan>).plan
+  if (!plan) throw new Error(`module ${ctx.moduleId}: its context has no plan service (the core's module host injects ctx.plan)`)
+  return plan
+}

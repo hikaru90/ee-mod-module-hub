@@ -1,6 +1,7 @@
 <script lang="ts">
   import Check from '@lucide/svelte/icons/check'
   import CopyIcon from '@lucide/svelte/icons/copy'
+  import { Button } from '../ui/button'
   import { m } from '../../paraglide/messages.js'
 
   /** Copies one value to the clipboard; the icon confirms for two seconds. */
@@ -14,13 +15,14 @@
   }
 </script>
 
-<button
-  type="button"
-  class="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+<Button
+  variant="ghost"
+  size="icon-xs"
+  class="shrink-0 text-muted-foreground"
   onclick={() => void copy()}
   aria-label={copied ? m.email_copied() : label}
   title={copied ? m.email_copied() : label}
   data-testid={testid}
 >
   {#if copied}<Check class="size-3.5" />{:else}<CopyIcon class="size-3.5" />{/if}
-</button>
+</Button>

@@ -1,8 +1,10 @@
 /**
  * `$app/forms` inside a module island. `enhance` follows SvelteKit's contract: the optional
  * `submit` callback may cancel, and may return a callback that gets `{ result, update }`; the post
- * itself goes through the core (`IslandHostApi.submit`), which posts the form element as is
- * (so changes to `formData` inside `submit` are not sent). Supported: enhance, applyAction, deserialize.
+ * itself goes through the core (`IslandHostApi.submit`) with the `formData` captured at submit time,
+ * as SvelteKit sends it: a submit button the callback disables (`disabled={pending}`) still sends
+ * its name/value, and changes to `formData` inside `submit` go along. Supported: enhance,
+ * applyAction, deserialize.
  */
 import { parse } from 'devalue'
 import { island, islandHost, islandProps } from './island.svelte'
@@ -89,7 +91,7 @@ export function enhance(form: HTMLFormElement, submit: Submit = () => {}): { des
       },
     })
     if (cancelled) return
-    const result = asResult(await islandHost().submit(form, submitter))
+    const result = asResult(await islandHost().submit(form, submitter, formData))
     const update = async ({ reset = true, invalidateAll = true }: UpdateOpts = {}) => {
       if (result.type === 'success' && reset) form.reset()
       await applyAction(result)

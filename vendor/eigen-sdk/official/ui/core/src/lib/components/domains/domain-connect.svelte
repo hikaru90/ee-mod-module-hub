@@ -4,6 +4,7 @@
   import DnsStatus from '../email/dns-status.svelte'
   import ErrorNotice from '../error-notice.svelte'
   import type { ConnectedDomain } from '../../domains/connected'
+  import { Button } from '../ui/button'
   import { shownErrorOf, type ShownError } from '../../errors/agent-report'
   import { m } from '../../paraglide/messages.js'
 
@@ -75,21 +76,20 @@
           required
           autocomplete="off"
           spellcheck="false"
-          placeholder="yourcompany.com"
+          placeholder={m.domains_placeholder_domain()}
           class={inputClass}
           disabled={busy}
         />
       </label>
-      <button
+      <Button
         type="submit"
-        class="h-11 bg-primary px-8 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
         disabled={busy}
       >
         {#if busy}<LoaderCircle
             class="mx-auto size-4 animate-spin"
             strokeWidth={1.75}
           />{:else}{m.domains_add()}{/if}
-      </button>
+      </Button>
     </form>
   {:else}
     <div class="flex flex-wrap items-center gap-3">
@@ -113,14 +113,14 @@
         <DnsRecordsTable domain={domain.name} records={domain.records} />
       </div>
     {/if}
-    <button
-      type="button"
-      class="mt-4 text-sm font-medium underline-offset-4 hover:underline disabled:opacity-50"
+    <Button
+      variant="link"
+      class="mt-4 h-auto px-0 text-sm"
       disabled={busy}
       onclick={() => domain && void post(`/api/domains/connected/${domain.id}/check`)}
     >
       {#if busy}<LoaderCircle class="inline size-4 animate-spin" strokeWidth={1.75} />{:else}{m.domains_check_records_now()}{/if}
-    </button>
+    </Button>
   {/if}
   {#if error}
     <ErrorNotice
