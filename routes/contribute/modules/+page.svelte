@@ -39,7 +39,7 @@
     {/snippet}
   </PageHeader>
 
-  <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+  <div class="mt-6 grid gap-6 @3xl:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
     <section aria-label={m.modules_hub_published_label()} class="min-w-0">
       <form method="GET" class="mb-3">
         <input
