@@ -269,6 +269,11 @@ export type IslandProps = {
   params: Record<string, string>
   status: number
   /**
+   * A page island's route pattern (`/m/x/[id]`). One client entry serves all of a module's pages and shows the
+   * page for this route, so a layout the pages share stays mounted between them. Absent for an embed.
+   */
+  route?: string
+  /**
    * SERVER ONLY: the core's layout data (`await event.parent()`), passed to `render()` so a module
    * page's `page.data` is what SvelteKit gives a page ({...coreData, ...data}); never sent to the
    * browser (the page host strips it), where `IslandHostApi.coreData()` gives it instead.

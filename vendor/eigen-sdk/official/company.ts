@@ -82,7 +82,7 @@ export function companySiteOf(ctx: OfficialModuleContext): ModuleCompanySite {
 // ── appended (CRM groundwork): what the company's hosting plan includes ───────────────────────────
 
 /** A paid feature a plan includes or not (the core's PlanLimits booleans, src/lib/plan/plan.ts). */
-export type PlanFeature = 'coworkers' | 'backups' | 'crm' | 'seo'
+export type PlanFeature = 'coworkers' | 'backups' | 'crm' | 'seo' | 'ledger'
 
 /**
  * The company's hosting plan as a module asks it (the core's plan gate, src/lib/server/plan/gate.ts).
