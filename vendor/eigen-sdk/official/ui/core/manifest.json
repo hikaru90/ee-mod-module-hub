@@ -1,6 +1,6 @@
 {
   "$comment": "Written by the core's scripts/sdk-vendor.mjs: the core sources the UI kit reaches, copied with $lib rewritten to relative paths. Never edit; re-vendor.",
-  "commit": "81b0d098cbbf1dc489d7c9a570472789c0397d68",
+  "commit": "d00264dd27b057da5325dc9ea8e7bfa9304a042b",
   "files": [
     {
       "path": "official/ui/core/contracts/official-module.ts",
@@ -165,7 +165,7 @@
     {
       "path": "official/ui/core/src/lib/components/page/pill-tabs.svelte",
       "source": "src/lib/components/page/pill-tabs.svelte",
-      "sha256": "b23ff18a9ac3a02d7db20443629d443007cff8feaedc5b808b21684865b64167"
+      "sha256": "715e9a7879e964af30857173f446c431d7d170bef51e9968cc48944c557daedb"
     },
     {
       "path": "official/ui/core/src/lib/components/page/public-frame.svelte",

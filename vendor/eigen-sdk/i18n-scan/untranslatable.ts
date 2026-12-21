@@ -16,6 +16,7 @@ export const UNTRANSLATABLE: readonly { text: string; reason: string }[] = [
   { text: 'MJML', reason: 'format name' },
   { text: 'MCP', reason: 'protocol name (Model Context Protocol)' },
   { text: 'API', reason: 'technical term, same in German' },
+  { text: 'SHA-256', reason: 'hash algorithm name before a document fingerprint' },
   { text: '· HTTP …', reason: 'protocol name with a status code' },
   { text: '· … ms', reason: 'SI unit abbreviation' },
   { text: 'ms', reason: 'SI unit abbreviation' },

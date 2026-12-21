@@ -113,8 +113,8 @@
 
 {#snippet body(tab: Item)}
   {#if tab.icon}<tab.icon class={iconSize} aria-hidden="true" />{/if}
-  <!-- The ::after twin (medium weight, zero height, invisible) fixes the width for both weights; text stays single. -->
-  {#if iconOnly && tab.icon}<span class="sr-only">{tab.label}</span>{:else}<span class="pill-tabs-label" data-label={tab.label}>{tab.label}</span>{/if}
+  <!-- An aria-hidden twin (medium weight, zero height, invisible, CSS content so the text stays single) fixes the width for both weights; on the label itself the twin was read into the name: "BannerBanner". -->
+  {#if iconOnly && tab.icon}<span class="sr-only">{tab.label}</span>{:else}<span class="pill-tabs-label">{tab.label}<span class="pill-tabs-reserve" aria-hidden="true" data-label={tab.label}></span></span>{/if}
   {#if tab.iconEnd}<tab.iconEnd class="{iconSize} opacity-70" aria-hidden="true" />{#if tab.iconEndLabel}<span class="sr-only">{tab.iconEndLabel}</span>{/if}{/if}
   {#if tab.count !== undefined}<span class="type-mono {COUNT_TONE[tab.countTone ?? 'default']}">{tab.count}</span>{/if}
 {/snippet}
@@ -203,7 +203,7 @@
     flex-direction: column;
     align-items: center;
   }
-  .pill-tabs-label::after {
+  .pill-tabs-reserve::after {
     content: attr(data-label);
     height: 0;
     overflow: hidden;

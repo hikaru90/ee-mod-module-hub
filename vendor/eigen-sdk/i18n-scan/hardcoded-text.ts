@@ -61,6 +61,8 @@ export const READ_PROPS: ReadonlySet<string> = new Set([
 ])
 
 const CODE_ELEMENTS = new Set(['code', 'pre', 'kbd', 'samp'])
+/** The kit's keyboard key renders a <kbd>: its keys read the same in every language too. */
+const CODE_COMPONENTS = new Set(['Kbd', 'Kbd.Root'])
 
 const COMPONENT_TYPES = new Set(['Component', 'SvelteComponent', 'SvelteSelf'])
 
@@ -177,6 +179,7 @@ export function findHardcodedText(
       CODE_ELEMENTS.has(node.name)
     )
       return false
+    if (node.type === 'Component' && typeof node.name === 'string' && CODE_COMPONENTS.has(node.name)) return false
     // Directives (style:, class:, bind:, on:, use:, transition:) carry code.
     if (node.type.endsWith('Directive')) return false
     if (node.type === 'Text' && typeof node.data === 'string') {
