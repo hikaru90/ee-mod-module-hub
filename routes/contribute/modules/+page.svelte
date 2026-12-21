@@ -2,7 +2,7 @@
   import SearchIcon from '@lucide/svelte/icons/search'
   import type { actions, load } from './+page.server'
   import { messageFns } from 'eigen-sdk/official'
-  import { docTitle, enhance, PageFrame, PageHeader, uiLocale, type PageProps } from 'eigen-sdk/official/ui'
+  import { Button, docTitle, enhance, Heading, PageFrame, PageHeader, uiLocale, type PageProps } from 'eigen-sdk/official/ui'
   import { moduleHubMessages } from '../../../messages'
 
   /**
@@ -80,7 +80,7 @@
           {/each}
         </ul>
         {#if data.list.cursor}
-          <a class="mt-2 inline-block text-sm underline" href={`?q=${encodeURIComponent(data.query)}&cursor=${data.list.cursor}`}>{m.modules_hub_more()}</a>
+          <a class="type-body mt-2 flex w-fit items-center underline" href={`?q=${encodeURIComponent(data.query)}&cursor=${data.list.cursor}`}>{m.modules_hub_more()}</a>
         {/if}
       {/if}
     </section>
@@ -88,12 +88,12 @@
     <section aria-label={m.modules_hub_module_label()} class="min-w-0 space-y-6">
       {#if data.detail}
         <div>
-          <h2 class="text-lg font-semibold">{data.detail.module.name}</h2>
+          <Heading level={2}>{data.detail.module.name}</Heading>
           <p class="text-sm text-foreground/70">{data.detail.module.description}</p>
         </div>
 
         <div>
-          <h3 class="mb-2 text-sm font-semibold">{m.modules_hub_versions()}</h3>
+          <Heading level={3} class="mb-2">{m.modules_hub_versions()}</Heading>
           <ul class="space-y-1 text-sm" data-testid="hub-versions">
             {#each data.detail.versions as v (v.bundleSha256)}
               <li>
@@ -107,7 +107,7 @@
         </div>
 
         <div>
-          <h3 class="mb-2 text-sm font-semibold">{m.modules_hub_runs()}</h3>
+          <Heading level={3} class="mb-2">{m.modules_hub_runs()}</Heading>
           {#if data.detail.runs.length === 0}
             <p class="text-sm text-foreground/60">{m.modules_hub_no_runs()}</p>
           {:else}
@@ -122,7 +122,7 @@
 
       {#if data.version}
         <div>
-          <h3 class="mb-2 text-sm font-semibold">{m.modules_hub_summary_of({ version: data.version.version })}</h3>
+          <Heading level={3} class="mb-2">{m.modules_hub_summary_of({ version: data.version.version })}</Heading>
           {#if data.version.summary}
             <dl class="space-y-2 text-sm" data-testid="hub-summary">
               <dt class="font-medium">{m.modules_hub_what_it_does()}</dt>
@@ -138,7 +138,7 @@
           {#if data.canSummarize}
             <form method="POST" action="?/summarize" use:enhance class="mt-2">
               <input type="hidden" name="bundle_sha256" value={data.version.bundleSha256} />
-              <button class="rounded-md border border-border px-3 py-1 text-sm hover:bg-foreground/5">{m.modules_hub_summarise_again()}</button>
+              <Button type="submit" variant="outline">{m.modules_hub_summarise_again()}</Button>
             </form>
           {/if}
           {#if form && 'error' in form}
@@ -147,7 +147,7 @@
         </div>
 
         <div>
-          <h3 class="mb-2 text-sm font-semibold">{m.modules_hub_reach()}</h3>
+          <Heading level={3} class="mb-2">{m.modules_hub_reach()}</Heading>
           <p class="text-sm">
             {m.modules_hub_uses({ uses: [...((data.version.uses.tools as string[]) ?? []), ...((data.version.uses.events as string[]) ?? [])].join(', ') || m.modules_hub_uses_nothing() })}
           </p>
@@ -160,7 +160,7 @@
         </div>
 
         <div>
-          <h3 class="mb-2 text-sm font-semibold">{m.modules_hub_code()}</h3>
+          <Heading level={3} class="mb-2">{m.modules_hub_code()}</Heading>
           <ul class="grid gap-x-4 text-sm sm:grid-cols-2" data-testid="hub-files">
             {#each data.files as f (f.path)}
               <li class="truncate">

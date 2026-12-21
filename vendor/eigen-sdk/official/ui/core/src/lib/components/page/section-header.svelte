@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import { Heading, Text } from '../ui/typography'
 
   /**
    * The heading of one tab's content under a PageHeader (h2): one style for
@@ -15,17 +16,10 @@
   }: { title: string; description?: string | null; actions?: Snippet; info?: Snippet; testid?: string } = $props()
 </script>
 
-<div class="mt-8 flex min-w-0 flex-wrap items-end justify-between gap-3" data-testid={testid}>
+<div class="mt-8 flex min-w-0 flex-wrap items-center justify-between gap-3" data-testid={testid}>
   <div class="flex min-w-0 flex-col gap-0.5">
-    {#if info}
-      <div class="flex items-center gap-1">
-        <h2 class="text-[15px] leading-snug font-medium">{title}</h2>
-        {@render info()}
-      </div>
-    {:else}
-      <h2 class="text-[15px] leading-snug font-medium">{title}</h2>
-    {/if}
-    {#if description}<p class="text-sm text-muted-foreground">{description}</p>{/if}
+    <Heading level={2}>{title}{#if info}{@render info()}{/if}</Heading>
+    {#if description}<Text as="p" tone="muted">{description}</Text>{/if}
   </div>
   {#if actions}<div class="flex shrink-0 items-center gap-2">{@render actions()}</div>{/if}
 </div>

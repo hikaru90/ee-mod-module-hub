@@ -5,6 +5,7 @@
   import { iconFor } from '../../shell/module-icon'
   import { markOf } from '../../shell/module-tone'
   import StatusPill from './status-pill.svelte'
+  import { Heading } from '../ui/typography'
 
   /**
    * The one title slot (owner, 2026-12-20; docs/design-system.md › Page frame): an area's
@@ -48,21 +49,21 @@
 </script>
 
 <div
-  class="flex min-h-20 min-w-0 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2 {className}"
+  class="flex min-h-(--title-row-h) min-w-0 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2 {className}"
   data-page-head
   data-testid={testid}
 >
   <div class="flex min-w-0 items-center gap-3">
     {#if part && Icon}
       <span
-        class="mark mark-{muted ? 'grey' : markOf(part)} size-8 rounded-[0.625rem]"
+        class="mark mark-{muted ? 'grey' : markOf(part)} flex size-(--control-h) shrink-0 items-center justify-center rounded-[0.625rem]"
         aria-hidden="true"
         data-testid="page-mark"
       >
-        <Icon class="size-4" strokeWidth={1.75} />
+        <Icon class="size-(--icon)" strokeWidth={1.75} />
       </span>
     {/if}
-    <h1 class="min-w-0 truncate text-[1.375rem] leading-tight font-medium tracking-[-0.02em]">{title}</h1>
+    <Heading level={1}><span class="truncate">{title}</span></Heading>
     {#if info}<InfoPopover label={infoLabel ?? m.nav_page_about({ title })} testid={infoTestId} children={info} />{/if}
     {#if status}<StatusPill label={status.label} on={status.on} />{/if}
   </div>

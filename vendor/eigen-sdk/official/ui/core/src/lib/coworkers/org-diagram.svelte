@@ -105,7 +105,6 @@
   <div class="flex flex-wrap items-center justify-between gap-2">
     <PillTabs
       role="group"
-      size="sm"
       label={m.org_view_toggle_label()}
       testId="org-view-toggle"
       current={view}

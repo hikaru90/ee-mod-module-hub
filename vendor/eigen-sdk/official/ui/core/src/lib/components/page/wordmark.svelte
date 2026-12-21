@@ -27,11 +27,11 @@
 
 {#if href}
   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass a resolved or external href -->
-  <a {href} class="inline-flex items-center gap-2.5 font-mono text-lg tracking-tight" data-testid="wordmark"
+  <a {href} class="flex items-center gap-2.5 type-section font-mono tracking-tight" data-testid="wordmark"
     >{@render mark()}<span>eigenEnterprise</span></a
   >
 {:else}
-  <span class="inline-flex items-center gap-2.5 font-mono text-lg tracking-tight" data-testid="wordmark"
+  <span class="flex items-center gap-2.5 type-section font-mono tracking-tight" data-testid="wordmark"
     >{@render mark()}<span>eigenEnterprise</span></span
   >
 {/if}

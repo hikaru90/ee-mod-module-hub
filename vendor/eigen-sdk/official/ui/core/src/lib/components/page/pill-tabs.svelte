@@ -7,7 +7,7 @@
    * The one segmented control (owner 12-21: every pill switch slides): a muted track with one white pill that
    * slides (position + width) to the current item. Items are links (`href`, page navigation — sub-navs, Email's
    * Mailbox | Studio), buttons (`onselect`, in-page state — scopes, filters, view toggles) or form submits (`name`,
-   * each item's `value` — the calendar's week toggle). Each label reserves its medium-weight width up front, so the
+   * each item's `value` — the calendar's week toggle). One size: a 32px track (--control-h) with 24px items. Each label reserves its medium-weight width up front, so the
    * current item's heavier font never shifts its neighbours. Before the first measure (server render, hydration)
    * the current item paints its own pill, so nothing flashes empty. `trailing` renders inside the track after the
    * items (e.g. a person select); while no item is current the pill hides.
@@ -29,7 +29,6 @@
     tabTestId = () => undefined,
     onselect,
     name,
-    size = 'md',
     role = 'nav',
     resolved = false,
     trailing,
@@ -44,7 +43,6 @@
     onselect?: (id: T) => void
     /** Submit items: the form field name; each item submits its id as the value. */
     name?: string
-    size?: 'sm' | 'md'
     /** `nav` for page navigation (links), `group` for in-page switches (buttons). */
     role?: 'nav' | 'group'
     /** The hrefs are already resolved (built with resolve() or a bare `?query`), so they are used as given. */
@@ -72,8 +70,10 @@
     return () => observer.disconnect()
   }
 
-  const itemSize = $derived(size === 'sm' ? 'px-3 py-1 text-xs gap-1.5' : 'px-3.5 py-1.5 text-sm gap-2')
-  const iconSize = $derived(size === 'sm' ? 'size-3.5' : 'size-4')
+  // One size (owner 2026-12-21, The kit): the track is a control (--control-h, 32px), its items xs controls
+  // (--control-h-xs, 24px) — the same heights as the buttons beside it.
+  const itemSize = 'h-(--control-h-xs) px-3 text-xs gap-1.5'
+  const iconSize = 'size-(--icon-xs)'
 </script>
 
 {#snippet body(tab: Item)}
@@ -126,7 +126,7 @@
 
 {#if role === 'nav'}
   <nav
-    class="relative flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full bg-muted p-1 {className}"
+    class="relative flex h-(--control-h) w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-muted p-1 {className}"
     aria-label={label}
     data-testid={testId}
     {@attach measure}
@@ -135,7 +135,7 @@
   </nav>
 {:else}
   <div
-    class="relative flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full bg-muted p-1 {className}"
+    class="relative flex h-(--control-h) w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-muted p-1 {className}"
     role="group"
     aria-label={label}
     data-testid={testId}

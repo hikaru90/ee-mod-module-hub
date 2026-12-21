@@ -46,6 +46,9 @@ shim implementations (`core/manifest.json`). The release build still uses the re
 | `PageFrame`                                | `$lib/components/page/page-frame.svelte` |
 | `PageHeader`                               | `$lib/components/page/page-header.svelte` |
 | `PillTabs`                                 | `$lib/components/page/pill-tabs.svelte`   |
+| `Heading`, `Text` (the type scale)        | `$lib/components/ui/typography`          |
+| `Avatar` (namespace, sizes sm/default/lg/xl) | `$lib/components/ui/avatar`            |
+| `Item`, `Empty`, `Kbd` (namespaces), `Spinner` | `$lib/components/ui/{item,empty,kbd,spinner}` |
 | `PageTitle` (the 64px title row alone)     | `$lib/components/page/page-title.svelte` |
 | `Popover` (namespace)                      | `$lib/components/ui/popover`             |
 | `enterSends`                               | `$lib/components/keys/enter-sends`       |

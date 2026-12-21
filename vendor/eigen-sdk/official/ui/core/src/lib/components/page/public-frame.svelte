@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { Heading, Text } from '../ui/typography'
+  import { Badge } from '../ui/badge'
   /* eslint-disable svelte/no-navigation-without-resolve -- home is resolve('/') or the external website origin */
   import type { Snippet } from 'svelte'
   import { resolve } from '$app/paths'
@@ -25,18 +27,19 @@
   <div class="mx-auto w-full max-w-md px-4 pt-10 pb-16 sm:px-5">
     {#if back}
       <p class="mb-6">
-        <a
+        <Badge
+          variant="outline"
           href={home}
           rel={websiteOrigin ? 'external' : undefined}
-          class="chip chip-line text-muted-foreground hover:text-foreground"
-          data-testid="back-home">{m.nav_page_back_home()}</a
+          class="text-muted-foreground hover:text-foreground"
+          data-testid="back-home">{m.nav_page_back_home()}</Badge
         >
       </p>
     {/if}
-    <header class="text-center">
+    <header class="flex flex-col items-center text-center">
       <Wordmark href={home} />
-      <h1 class="mt-8 text-[1.375rem] leading-tight font-medium tracking-[-0.02em]">{title}</h1>
-      {#if subtitle}<p class="mt-2 text-sm text-muted-foreground">{subtitle}</p>{/if}
+      <Heading level={1} class="mt-8 justify-center">{title}</Heading>
+      {#if subtitle}<Text as="p" tone="muted" class="mt-2">{subtitle}</Text>{/if}
     </header>
     <div class="mt-8">
       {@render children()}

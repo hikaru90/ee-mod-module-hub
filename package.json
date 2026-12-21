@@ -11,7 +11,8 @@
     "test": "vitest run",
     "check:imports": "node scripts/check-imports.mjs",
     "check:types": "svelte-check --tsconfig ./tsconfig.json",
-    "gate": "npm run check:imports && npm run check:types && npm test"
+    "gate": "npm run check:imports && npm run check:kit && npm run check:types && npm test",
+    "check:kit": "node vendor/eigen-sdk/kit-rules/cli.ts"
   },
   "devDependencies": {
     "@lucide/svelte": "^1.60.0",

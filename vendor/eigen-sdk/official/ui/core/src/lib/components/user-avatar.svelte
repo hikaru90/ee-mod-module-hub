@@ -1,10 +1,8 @@
 <script lang="ts" module>
-  export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
+  import { AVATAR_PX, type AvatarSize } from './ui/avatar'
+  export { AVATAR_PX, type AvatarSize }
 
-  /** Pixel sizes: xs 20 (inline), sm 24 (lists), md 36 (message rows), lg 48, xl 96 (profile). */
-  export const AVATAR_PX: Record<AvatarSize, number> = { xs: 20, sm: 24, md: 36, lg: 48, xl: 96 }
-
-  /** The status dot on an avatar of `px`: about 30 % of it (24 → 8, 32 → 10, 40 → 12), never under 8. */
+  /** The status dot on an avatar of `px`: about 30 % of it (24 → 8, 32 → 10, 48 → 14), never under 8. */
   export function presenceDotPx(px: number): number {
     return Math.max(8, Math.round(px * 0.3))
   }
@@ -15,10 +13,12 @@
   import type { PresenceView } from '../messages/presence'
   import PresenceDot from '../messages/presence-dot.svelte'
   import { initialsOf } from '../profile/profile'
+  import * as Avatar from './ui/avatar'
 
   /**
    * A person's picture (P-5), or their initials when they have none yet (or
-   * the picture can't load). Rounded square like Slack; `round` for a circle.
+   * the picture can't load): the kit's Avatar (shadcn) in one of its four sizes (sm 24, default 32,
+   * lg 48, xl 96 — owner 2026-12-21, The kit). Rounded square like Slack; `round` for a circle.
    *
    * With `presence`, the avatar carries the status dot itself — one rule
    * everywhere (owner, 2026-12-20): the dot is about 30 % of the avatar and its
@@ -31,7 +31,7 @@
   let {
     name,
     image = null,
-    size = 'md',
+    size = 'default',
     round = false,
     presence = null,
     now = undefined,
@@ -41,8 +41,7 @@
   }: {
     name: string | null | undefined
     image?: string | null
-    /** A named size, or pixels (32 for the sidebar's footer, 40 for its menu header). */
-    size?: AvatarSize | number
+    size?: AvatarSize
     round?: boolean
     /** The person's status: a dot on the avatar's corner (none when null). */
     presence?: PresenceView | null
@@ -53,12 +52,9 @@
     testid?: string
   } = $props()
 
-  /** The image URL that failed to load (initials until a different one arrives). */
-  let failed = $state<string | null>(null)
-  const px = $derived(typeof size === 'number' ? size : AVATAR_PX[size])
-  const showImage = $derived(Boolean(image) && failed !== image)
+  let status = $state<'loading' | 'loaded' | 'error'>('loading')
+  const px = $derived(AVATAR_PX[size])
   const label = $derived(name?.trim() || m.ui_avatar_unknown_person())
-  const fontPx = $derived(Math.max(9, Math.round(px * 0.38)))
   const dot = $derived(presenceDotPx(px))
   /**
    * The corner's radius in CSS: half the size for a circle, else the radius
@@ -68,7 +64,9 @@
   const radius = $derived(
     round
       ? `${px / 2}px`
-      : px >= 48
+      : px >= 96
+        ? `min(var(--radius-2xl, calc(var(--radius) * 1.8)), ${px / 2}px)`
+        : px >= 48
         ? `min(var(--radius-xl, calc(var(--radius) * 1.4)), ${px / 2}px)`
         : `min(var(--radius-md, calc(var(--radius) * 0.8)), ${px / 2}px)`,
   )
@@ -76,40 +74,26 @@
 </script>
 
 {#snippet face()}
-  <span
-    class={[
-      'relative inline-grid shrink-0 place-items-center overflow-hidden bg-primary/12 font-semibold text-primary select-none',
-      round ? 'rounded-full' : px >= 48 ? 'rounded-xl' : 'rounded-md',
-      presence ? '' : className,
-    ]}
-    style="width: {px}px; height: {px}px; font-size: {fontPx}px;"
+  <Avatar.Root
+    {size}
+    shape={round ? 'round' : 'square'}
+    bind:loadingStatus={status}
+    class={presence ? '' : className}
     role="img"
     aria-label={label}
     data-testid={testid}
-    data-has-image={showImage ? 'true' : 'false'}
+    data-has-image={image && status === 'loaded' ? 'true' : 'false'}
   >
-    {#if showImage && image}
-      <img
-        src={image}
-        alt=""
-        width={px}
-        height={px}
-        loading="lazy"
-        decoding="async"
-        class="size-full object-cover"
-        onerror={() => (failed = image)}
-      />
-    {:else}
-      <span aria-hidden="true" class="leading-none">{initialsOf(name)}</span>
-    {/if}
-  </span>
+    {#if image}<Avatar.Image src={image} alt="" loading="lazy" decoding="async" />{/if}
+    <Avatar.Fallback aria-hidden="true">{initialsOf(name)}</Avatar.Fallback>
+  </Avatar.Root>
 {/snippet}
 
 {#if presence}
   <!-- The dot sits beside the picture, not inside it: the picture clips (overflow-hidden) and is
        one image to screen readers, while the dot keeps its own words. -->
   <span
-    class={['relative inline-flex shrink-0 align-middle', className]}
+    class={['relative flex shrink-0 items-center justify-center', className]}
     style="width: {px}px; height: {px}px;"
   >
     {@render face()}
