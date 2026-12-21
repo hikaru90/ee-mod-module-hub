@@ -58,6 +58,7 @@
       <span
         class="mark mark-{muted ? 'grey' : markOf(part)} flex size-(--control-h) shrink-0 items-center justify-center rounded-[0.625rem]"
         aria-hidden="true"
+        data-muted={muted || undefined}
         data-testid="page-mark"
       >
         <Icon class="size-(--icon)" strokeWidth={1.75} />

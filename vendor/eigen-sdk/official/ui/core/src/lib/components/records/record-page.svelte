@@ -2,7 +2,7 @@
   import { Heading, Text } from '../ui/typography'
   import { RECORD_TABS, type RecordTab } from './types'
   import type { Snippet } from 'svelte'
-  import { Button } from '../ui/button'
+  import PillTabs from '../page/pill-tabs.svelte'
   import UserAvatar from '../user-avatar.svelte'
   import { m } from '../../paraglide/messages.js'
   import RecordFields from './record-fields.svelte'
@@ -80,14 +80,6 @@
         return m.records_tab_related()
     }
   }
-
-  function onTabKey(e: KeyboardEvent, index: number): void {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
-    e.preventDefault()
-    const next = tabs[(index + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]
-    tab = next
-    document.getElementById(`${uid}-tab-${next}`)?.focus()
-  }
 </script>
 
 <article class="flex flex-col gap-5" data-testid="record-page" data-id={record.id}>
@@ -108,29 +100,17 @@
   <div class={['flex flex-col gap-6 @3xl:items-start', panel === 'left' ? '@3xl:flex-row-reverse' : '@3xl:flex-row']}>
     <section class="flex min-w-0 flex-1 flex-col gap-4" aria-label={record.title}>
       {#if tabs.length}
-        <div class="flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-muted p-0.5" role="tablist" aria-label={record.title}>
-          {#each tabs as t, i (t)}
-            <Button
-              variant={t === current ? 'secondary' : 'ghost'}
-              id="{uid}-tab-{t}"
-              role="tab"
-              aria-selected={t === current}
-              aria-controls="{uid}-panel-{t}"
-              tabindex={t === current ? 0 : -1}
-              class={t === current ? '' : 'text-muted-foreground hover:text-foreground'}
-              onclick={() => (tab = t)}
-              onkeydown={(e) => onTabKey(e, i)}
-              data-testid="record-page-tab"
-              data-tab={t}
-            >
-              {label(t)}
-              {#if counts[t] !== undefined}<span class="tabular-nums opacity-70">{counts[t]}</span>{/if}
-            </Button>
-          {/each}
-        </div>
+        <PillTabs
+          role="tablist"
+          label={record.title}
+          {current}
+          tabs={tabs.map((t) => ({ id: t, label: label(t), count: counts[t] }))}
+          tabTestId={() => 'record-page-tab'}
+          onselect={(t) => (tab = t)}
+        />
         {#if current}
           {@const body = bodies[current]}
-          <div id="{uid}-panel-{current}" role="tabpanel" aria-labelledby="{uid}-tab-{current}" data-testid="record-page-panel" data-tab={current}>
+          <div role="tabpanel" aria-label={label(current)} data-testid="record-page-panel" data-tab={current}>
             {#if body}{@render body()}{/if}
           </div>
         {/if}

@@ -1,6 +1,6 @@
 {
   "$comment": "Written by the core's scripts/sdk-vendor.mjs: the core sources the UI kit reaches, copied with $lib rewritten to relative paths. Never edit; re-vendor.",
-  "commit": "3cd40f99f34481320c61bd5d7a9dca3e5538da72",
+  "commit": "c180b388ad609c7209d5a08f6541deb4b710f46a",
   "files": [
     {
       "path": "official/ui/core/contracts/official-module.ts",
@@ -160,12 +160,12 @@
     {
       "path": "official/ui/core/src/lib/components/page/page-title.svelte",
       "source": "src/lib/components/page/page-title.svelte",
-      "sha256": "3566411947f1db7c9906242081988459220e69173fe3375425688e3d27d97bb9"
+      "sha256": "94717a14102e424fdffc803e6fb7adb4032f1c53796384105fe44c54a37b2d8c"
     },
     {
       "path": "official/ui/core/src/lib/components/page/pill-tabs.svelte",
       "source": "src/lib/components/page/pill-tabs.svelte",
-      "sha256": "71ee3316c9d54561e4536e9142911474233dd54e29a80a413ee52c96960df139"
+      "sha256": "066a8429314492491cbf1391ffecc4777a5cdf88814ebfbe680a7fdd7ea8b1ca"
     },
     {
       "path": "official/ui/core/src/lib/components/page/public-frame.svelte",
@@ -245,7 +245,7 @@
     {
       "path": "official/ui/core/src/lib/components/records/record-page.svelte",
       "source": "src/lib/components/records/record-page.svelte",
-      "sha256": "85bdc2f20aa36f8f331d6852196b604a7b694a6aa16817f6b78b9db5dd37a3f1"
+      "sha256": "0ba7c4a032816661c9279de02978259a4cded3ab040793e12ef8fc4f77d5fcc3"
     },
     {
       "path": "official/ui/core/src/lib/components/records/record-timeline.svelte",
@@ -265,7 +265,7 @@
     {
       "path": "official/ui/core/src/lib/components/records/records-toolbar.svelte",
       "source": "src/lib/components/records/records-toolbar.svelte",
-      "sha256": "a9171e83abafbf3d866bb606a209435aae962f321426662ed2ffa2ce1b751f37"
+      "sha256": "1b44ace45e2c27dd3d2465aa9c1c5721eec31e3acc6a588a07b9a2444eeb93e1"
     },
     {
       "path": "official/ui/core/src/lib/components/records/related-records.svelte",
@@ -425,7 +425,7 @@
     {
       "path": "official/ui/core/src/lib/components/ui/button/button-variants.ts",
       "source": "src/lib/components/ui/button/button-variants.ts",
-      "sha256": "6d19b35b6240acfe01577c16fcdf4532c81aa75b6341f592e7e88ebce1d5f7df"
+      "sha256": "2139fa4f13c36ecb4675163ba088c76bcd2d95f845548a7de84529ede6897924"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/button/button.svelte",
@@ -1055,7 +1055,7 @@
     {
       "path": "official/ui/core/src/lib/components/ui/toggle-group/toggle-group-item.svelte",
       "source": "src/lib/components/ui/toggle-group/toggle-group-item.svelte",
-      "sha256": "8a8022895a726b13e83ecfeba456ff47b08dc3431fce1d69ca70db952e391da2"
+      "sha256": "7f0d7b0563f35bd63eb603997c0247c56c7597602c1a7e65c06978b6ccda4e8a"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/toggle-group/toggle-group.svelte",
@@ -1070,7 +1070,7 @@
     {
       "path": "official/ui/core/src/lib/components/ui/toggle/toggle-variants.ts",
       "source": "src/lib/components/ui/toggle/toggle-variants.ts",
-      "sha256": "da4aca7023c19b07fbabeabf4e4ed2e23970d3c97ec6c6e2de540deb7a12c70f"
+      "sha256": "927d9953b197fa52d17fb2a6d0cc6db77666ad21fa443eb76531647e6a487014"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/toggle/toggle.svelte",

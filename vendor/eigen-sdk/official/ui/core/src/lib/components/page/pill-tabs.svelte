@@ -1,3 +1,18 @@
+<script lang="ts" module>
+  /**
+   * Where each track's pill last stood, for the track that replaces it (owner 2026-12-21: "I want it to use the
+   * sliding tab component" — a module page's tabs live inside its island, so every tab click mounts a fresh
+   * track; without this its pill would appear in place instead of sliding). Kept on globalThis because the core
+   * and each module bundle carry their own copy of this component. Keyed by the track's label and item ids. A
+   * track records its pill on every placement (`at` unset while it lives) and stamps `at` when it goes; a new
+   * track takes the position if the old one still lives (mounted before it left) or left within CARRY_MS.
+   */
+  type Carry = { x: number; w: number; at?: number }
+  const CARRY_MS = 3000
+  const carried: Map<string, Carry> = ((globalThis as { __eePillTabsCarry?: Map<string, Carry> }).__eePillTabsCarry ??=
+    new Map())
+</script>
+
 <script lang="ts" generics="T extends string | null = string">
   /* eslint-disable svelte/no-navigation-without-resolve -- tab hrefs go through appHref(), which calls resolve() */
   import type { Component, Snippet } from 'svelte'
@@ -22,6 +37,9 @@
     label: string
     href?: string
     icon?: Component<{ class?: string; 'aria-hidden'?: boolean | 'true' }>
+    /** A marker after the label (e.g. a shared view's people icon), named by `iconEndLabel` for screen readers. */
+    iconEnd?: Component<{ class?: string; 'aria-hidden'?: boolean | 'true' }>
+    iconEndLabel?: string
     title?: string
     /** Runs on a link click before navigation (e.g. remember a choice in a cookie). */
     onclick?: () => void
@@ -41,6 +59,7 @@
     role = 'nav',
     resolved = false,
     fill = false,
+    iconOnly = false,
     trailing,
     class: className = '',
   }: {
@@ -59,6 +78,9 @@
     resolved?: boolean
     /** Full width, the items sharing it equally (a segmented control over a panel). */
     fill?: boolean
+    /** Icon-only items (a tight menu, e.g. the profile menu's theme switch): square 24px items, each label kept for
+     *  screen readers and as the tooltip. Every item needs an `icon`. */
+    iconOnly?: boolean
     trailing?: Snippet
     class?: string
   } = $props()
@@ -66,25 +88,50 @@
   let pill = $state<{ x: number; w: number } | null>(null)
   let animate = $state(false)
 
+  const carryKey = $derived(`${label}|${tabs.map((t) => t.id).join(',')}`)
+
   function measure(track: HTMLElement) {
+    // Reads `current` so the attachment re-places the pill when the item changes.
+    void current
+    const key = carryKey
     const place = () => {
       const active = track.querySelector<HTMLElement>('[data-pill-on]')
       pill = active ? { x: active.offsetLeft, w: active.offsetWidth } : null
+      if (pill) carried.set(key, { ...pill })
     }
-    // Reads `current` so the attachment re-places the pill when the item changes.
-    void current
-    place()
-    const observer = new ResizeObserver(place)
+    const from = animate ? undefined : carried.get(key)
+    // While a carried pill waits for its first frame, the observer's first call must not move it.
+    let holding = false
+    if (from && (from.at === undefined || Date.now() - from.at < CARRY_MS)) {
+      // A fresh track replacing one a navigation took away: paint the pill where the old one stood, then slide.
+      holding = true
+      pill = { x: from.x, w: from.w }
+      requestAnimationFrame(() => {
+        animate = true
+        requestAnimationFrame(() => {
+          holding = false
+          place()
+        })
+      })
+    } else {
+      place()
+      // Slide only from the second placement on; the first lands in place.
+      requestAnimationFrame(() => (animate = true))
+    }
+    const observer = new ResizeObserver(() => {
+      if (!holding) place()
+    })
     observer.observe(track)
     for (const child of track.children) observer.observe(child)
-    // Slide only from the second placement on; the first lands in place.
-    requestAnimationFrame(() => (animate = true))
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      if (pill) carried.set(key, { ...pill, at: Date.now() })
+    }
   }
 
   // One size (owner 2026-12-21, The kit): the track is a control (--control-h, 32px), its items xs controls
   // (--control-h-xs, 24px) — the same heights as the buttons beside it.
-  const itemSize = 'h-(--control-h-xs) px-3 text-xs gap-1.5'
+  const itemSize = $derived(iconOnly ? 'size-(--control-h-xs) text-xs' : 'h-(--control-h-xs) px-3 text-xs gap-1.5')
   const iconSize = 'size-(--icon-xs)'
   const COUNT_TONE = { default: '', destructive: 'text-destructive', primary: 'text-primary' } as const
 
@@ -107,7 +154,8 @@
 {#snippet body(tab: Item)}
   {#if tab.icon}<tab.icon class={iconSize} aria-hidden="true" />{/if}
   <!-- The ::after twin (medium weight, zero height, invisible) fixes the width for both weights; text stays single. -->
-  <span class="pill-tabs-label" data-label={tab.label}>{tab.label}</span>
+  {#if iconOnly && tab.icon}<span class="sr-only">{tab.label}</span>{:else}<span class="pill-tabs-label" data-label={tab.label}>{tab.label}</span>{/if}
+  {#if tab.iconEnd}<tab.iconEnd class="{iconSize} opacity-70" aria-hidden="true" />{#if tab.iconEndLabel}<span class="sr-only">{tab.iconEndLabel}</span>{/if}{/if}
   {#if tab.count !== undefined}<span class="type-mono {COUNT_TONE[tab.countTone ?? 'default']}">{tab.count}</span>{/if}
 {/snippet}
 
@@ -132,7 +180,7 @@
         aria-current={on ? 'page' : undefined}
         data-pill-on={on ? '' : undefined}
         data-testid={tabTestId(tab.id)}
-        title={tab.title}
+        title={tab.title ?? (iconOnly ? tab.label : undefined)}
         onclick={tab.onclick}
         class={cls}>{@render body(tab)}</a
       >
@@ -149,7 +197,7 @@
         disabled={tab.disabled}
         data-pill-on={on ? '' : undefined}
         data-testid={tabTestId(tab.id)}
-        title={tab.title}
+        title={tab.title ?? (iconOnly ? tab.label : undefined)}
         onclick={() => onselect?.(tab.id)}
         class={cls}>{@render body(tab)}</button
       >

@@ -14,6 +14,7 @@ export type KitRule =
   | 'legacy-chip'
   | 'not-flex'
   | 'avatar-size'
+  | 'hand-built-tabs'
 
 export const KIT_RULES: Record<KitRule, string> = {
   'hand-built-control':
@@ -28,6 +29,8 @@ export const KIT_RULES: Record<KitRule, string> = {
   'not-flex':
     'centred another way than flexbox (inline-grid / place-items / inline-block / leading-none nudges): use flex items-center (justify-center|start|between)',
   'avatar-size': 'an avatar off the four sizes: UserAvatar/Avatar size sm (24) | default (32) | lg (48) | xl (96)',
+  'hand-built-tabs':
+    'a hand-built tab bar (role="tablist" on a plain element, or a rounded-full bg-muted p-0.5/p-1 track): use PillTabs (role nav|group|tablist|radiogroup, onselect/href/name) — one tab style',
 }
 
 const KIT_TAGS = /^(Button|Badge|PillTabs|UserAvatar|Avatar\.Root|Avatar|Item\.Root|Item)$/
@@ -38,6 +41,17 @@ const ICON_OK = /^(?:[a-z0-9-]+:)*size-(3|4|5|\(--icon(-xs|-lg)?\))$/
 const LOOK = /^(?:[a-z0-9-]+:)*(surface-(light|ink|rim)|border(-\S+)?|bg-(primary|secondary|card|background|muted|accent)(\/\d+)?|shadow(-\S+)?)$/
 const BOX = /^(?:[a-z0-9-]+:)*(h-\d\S*|size-\d\S*|py-\S+|min-h-\d\S*)$/
 const ROUND = /^(?:[a-z0-9-]+:)*rounded(-\S+)?$/
+const PILL = /^(?:[a-z0-9-]+:)*rounded-full$/
+const MUTED = /^(?:[a-z0-9-]+:)*bg-muted(\/\d+)?$/
+const TRACK_PAD = /^(?:[a-z0-9-]+:)*p-(0\.5|1)$/
+/**
+ * Where tab tracks may be drawn: the kit's own parts (shadcn primitives in lib/components/ui/, which the CLI
+ * does not scan either) and PillTabs itself. A strip that is part of an app's canvas rather than a switch
+ * between views (a spreadsheet's sheet tabs under the grid) is a kit part too: it lives in the app's
+ * lib/components/ui/ — the one exemption every kit rule shares; there is no per-line ignore.
+ */
+const KIT_PARTS = /(^|\/)lib\/components\/ui\//
+const TAB_HOME = /(^|\/)lib\/components\/page\/pill-tabs\.svelte$/
 
 function lineOf(src: string, index: number): number {
   let n = 1
@@ -71,6 +85,9 @@ function lucideNames(src: string): Set<string> {
 /** Every kit-rule hit in one .svelte file's source. */
 export function kitHits(file: string, src: string): KitHit[] {
   const hits: KitHit[] = []
+  const path = file.replaceAll('\\', '/')
+  if (KIT_PARTS.test(path)) return hits
+  const tabHome = TAB_HOME.test(path)
   const markup = src.replace(/<script[\s\S]*?<\/script>/g, (s) => s.replace(/[^\n]/g, ' ')).replace(/<style[\s\S]*?<\/style>/g, (s) => s.replace(/[^\n]/g, ' '))
   const icons = lucideNames(src)
   const hit = (index: number, rule: KitRule, tag: string, detail = '') =>
@@ -97,6 +114,14 @@ export function kitHits(file: string, src: string): KitHit[] {
       const onCanvas = cls.includes('absolute') && /\sstyle=/.test(tag)
       if (!onCanvas && cls.some((c) => BOX.test(c)) && cls.some((c) => ROUND.test(c)) && cls.some((c) => LOOK.test(c) || /hover:bg-/.test(c)))
         hit(m.index, 'hand-built-control', tag)
+    }
+    // A tab bar drawn by hand: a plain element that says it is a tablist, or the PillTabs track look
+    // (rounded-full + bg-muted + p-0.5/p-1 together; an avatar, dot or meter has no track padding).
+    // A canvas's own strip of tabs (a spreadsheet's sheet tabs under its grid) says so with `data-canvas-tabs`.
+    if (!tabHome && /^[a-z]/.test(name) && !/\sdata-canvas-tabs[\s=>]/.test(tag)) {
+      const tablist = /\srole=(?:"tablist"|'tablist')/.test(tag)
+      const track = cls.some((c) => PILL.test(c)) && cls.some((c) => MUTED.test(c)) && cls.some((c) => TRACK_PAD.test(c))
+      if (tablist || track) hit(m.index, 'hand-built-tabs', tag)
     }
     const off = cls.filter((c) => OFF_SCALE.test(c))
     if (off.length) hit(m.index, 'off-scale-text', tag, off.join(' '))

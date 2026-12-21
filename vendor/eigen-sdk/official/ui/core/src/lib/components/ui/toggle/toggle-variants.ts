@@ -1,8 +1,9 @@
+// Rounded like Button (owner 2026-12-21: rounded, not square or pill): --button-radius; a joined group rounds only its ends.
 // The variants live in a .ts file so a plain TypeScript import (index.ts, the SDK's UI kit) reaches them.
 import { type VariantProps, tv } from "tailwind-variants";
 
 export const toggleVariants = tv({
-	base: "hover:text-foreground aria-pressed:surface-light focus-visible:border-ring focus-visible:ring-ring aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive data-[state=on]:surface-light gap-1 rounded-none text-xs font-medium transition-all [&_svg:not([class*='size-'])]:size-4 group/toggle inline-flex items-center justify-center whitespace-nowrap outline-hidden hover:bg-muted focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+	base: "hover:text-foreground aria-pressed:surface-light focus-visible:border-ring focus-visible:ring-ring aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive data-[state=on]:surface-light gap-1 rounded-(--button-radius) text-xs font-medium transition-all [&_svg:not([class*='size-'])]:size-4 group/toggle inline-flex items-center justify-center whitespace-nowrap outline-hidden hover:bg-muted focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
 	variants: {
 		variant: {
 			default: "bg-transparent",
@@ -10,7 +11,7 @@ export const toggleVariants = tv({
 		},
 		size: {
 			default: "h-8 min-w-8 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-			sm: "h-7 min-w-7 rounded-none px-2.5 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
+			sm: "h-7 min-w-7 px-2.5 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
 			lg: "h-9 min-w-9 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
 		},
 	},

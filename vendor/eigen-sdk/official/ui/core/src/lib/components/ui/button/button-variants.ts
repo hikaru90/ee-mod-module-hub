@@ -3,7 +3,7 @@ import { type VariantProps, tv } from 'tailwind-variants'
 import { type WithElementRef } from '../../../utils.js'
 
 export const buttonVariants = tv({
-  base: "focus-visible:ring-ring aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 rounded-md text-xs leading-none font-medium pl-[calc(var(--btn-px)_-_var(--btn-skew,0px))] pr-[calc(var(--btn-px)_+_var(--btn-skew,0px))] has-[>svg:first-child:not([data-icon=inline-end])]:[--btn-skew:3px] has-[>[data-icon=inline-end]]:[--btn-skew:-3px] focus-visible:ring-1 active:not-aria-[haspopup]:translate-y-px aria-invalid:ring-1 [&_svg:not([class*='size-'])]:size-4 group/button inline-flex flex-row shrink-0 cursor-pointer items-center justify-center whitespace-nowrap transition-all outline-hidden select-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  base: "focus-visible:ring-ring aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 rounded-(--button-radius) text-xs leading-none font-medium pl-[calc(var(--btn-px)_-_var(--btn-skew,0px))] pr-[calc(var(--btn-px)_+_var(--btn-skew,0px))] has-[>svg:first-child:not([data-icon=inline-end])]:[--btn-skew:3px] has-[>[data-icon=inline-end]]:[--btn-skew:-3px] focus-visible:ring-1 active:not-aria-[haspopup]:translate-y-px aria-invalid:ring-1 [&_svg:not([class*='size-'])]:size-4 group/button inline-flex flex-row shrink-0 cursor-pointer items-center justify-center whitespace-nowrap transition-all outline-hidden select-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   variants: {
     variant: {
       // Lit surfaces (owner 2026-12-20, layout.css): default = the ink pill, outline/secondary = the light pill.
@@ -26,7 +26,7 @@ export const buttonVariants = tv({
       inverse:
         'bg-white/10 text-white hover:bg-white/20 aria-pressed:bg-white aria-pressed:text-neutral-950 focus-visible:ring-white/60',
     },
-    // Rounded, not pill (owner 2026-12-21): rounded-md (0.8 × --radius), the Input's corner.
+    // Rounded, not pill (owner 2026-12-21): --button-radius / --button-radius-xs (layout.css), read at runtime like the heights.
     // Two sizes, app-wide (owner, 2026-12-20): every button is `default`; `xs` only where a
     // full-size button cannot fit (inside a list row, next to a chip, a dense toolbar). xs = 24px,
     // the WCAG 2.2 minimum target. Icon buttons follow the same two steps. No per-button height,
@@ -38,9 +38,9 @@ export const buttonVariants = tv({
       // Heights come from the core's --button-h / --button-h-xs (layout.css), so a module bundle built once
       // keeps following the core's two heights. Content never sets the height: the icon is sized to fit.
       default: 'h-(--button-h) gap-1.5 [--btn-px:0.875rem]',
-      xs: "h-(--button-h-xs) gap-1 [--btn-px:0.625rem] [&_svg:not([class*='size-'])]:size-3",
+      xs: "h-(--button-h-xs) rounded-(--button-radius-xs) gap-1 [--btn-px:0.625rem] [&_svg:not([class*='size-'])]:size-3",
       icon: 'size-(--button-h) p-0',
-      'icon-xs': "size-(--button-h-xs) p-0 [&_svg:not([class*='size-'])]:size-3",
+      'icon-xs': "size-(--button-h-xs) rounded-(--button-radius-xs) p-0 [&_svg:not([class*='size-'])]:size-3",
     },
   },
   defaultVariants: {

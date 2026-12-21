@@ -11,6 +11,7 @@
   import { tick, type Snippet } from 'svelte'
   import { Button } from '../ui/button'
   import * as Popover from '../ui/popover'
+  import PillTabs from '../page/pill-tabs.svelte'
   import { m } from '../../paraglide/messages.js'
   import FilterOperand from './filter-operand.svelte'
   import { operatorLabel } from './format'
@@ -191,24 +192,15 @@
 
 <div class="flex flex-col gap-2" data-testid="records-toolbar">
   <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-    <div class="flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-full bg-muted p-0.5" role="tablist" aria-label={m.records_views()}>
-      {#each views as v (v.id)}
-        <Button
-          variant={v.id === activeViewId ? 'secondary' : 'ghost'}
-          role="tab"
-          aria-selected={v.id === activeViewId}
-          class={v.id === activeViewId ? '' : 'text-muted-foreground hover:text-foreground'}
-          onclick={() => onSelectView(v.id)}
-          title={v.shared ? m.records_shared() : undefined}
-          data-testid="records-view-tab"
-          data-id={v.id}
-        >
-          {#if v.kind === 'board'}<Kanban class="size-3" aria-hidden="true" />{:else}<Table2 class="size-3" aria-hidden="true" />{/if}
-          {v.name}
-          {#if v.shared}<Users class="size-3 opacity-70" aria-label={m.records_shared()} />{/if}
-        </Button>
-      {/each}
-    </div>
+    <PillTabs
+      role="tablist"
+      class="min-w-0"
+      label={m.records_views()}
+      current={activeViewId}
+      tabs={views.map((v) => ({ id: v.id, label: v.name, icon: v.kind === 'board' ? Kanban : Table2, title: v.shared ? m.records_shared() : undefined, iconEnd: v.shared ? Users : undefined, iconEndLabel: v.shared ? m.records_shared() : undefined }))}
+      tabTestId={() => 'records-view-tab'}
+      onselect={onSelectView}
+    />
     {#if count !== null}
       <span class="text-xs text-muted-foreground tabular-nums" data-testid="records-count"
         >{count === 1 ? m.records_count_one({ count }) : m.records_count_other({ count })}</span
@@ -218,29 +210,17 @@
   </div>
 
   <div class="flex min-w-0 flex-wrap items-center gap-1.5">
-    <div class="inline-flex h-7 items-center gap-0.5 rounded-full bg-muted p-0.5" role="group" aria-label={m.records_layout()}>
-      <Button
-        variant={view.kind === 'table' ? 'secondary' : 'ghost'}
-        size="xs"
-        class={view.kind === 'table' ? '' : 'font-normal text-muted-foreground hover:text-foreground'}
-        aria-pressed={view.kind === 'table'}
-        onclick={() => setKind('table')}
-        data-testid="records-kind-table"
-      >
-        <Table2 class="size-3" aria-hidden="true" />{m.records_view_table()}
-      </Button>
-      <Button
-        variant={view.kind === 'board' ? 'secondary' : 'ghost'}
-        size="xs"
-        class={view.kind === 'board' ? '' : 'font-normal text-muted-foreground hover:text-foreground'}
-        aria-pressed={view.kind === 'board'}
-        disabled={statusAttributes.length === 0}
-        onclick={() => setKind('board')}
-        data-testid="records-kind-board"
-      >
-        <Kanban class="size-3" aria-hidden="true" />{m.records_view_board()}
-      </Button>
-    </div>
+    <PillTabs
+      role="group"
+      label={m.records_layout()}
+      current={view.kind}
+      tabs={[
+        { id: 'table' as const, label: m.records_view_table(), icon: Table2 },
+        { id: 'board' as const, label: m.records_view_board(), icon: Kanban, disabled: statusAttributes.length === 0 },
+      ]}
+      tabTestId={(kind) => `records-kind-${kind}`}
+      onselect={setKind}
+    />
 
     <!-- Filter -->
     <Popover.Root bind:open={filterOpen}>
