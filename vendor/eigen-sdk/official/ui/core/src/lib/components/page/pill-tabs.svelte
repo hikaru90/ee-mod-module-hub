@@ -11,6 +11,20 @@
   const CARRY_MS = 3000
   const carried: Map<string, Carry> = ((globalThis as { __eePillTabsCarry?: Map<string, Carry> }).__eePillTabsCarry ??=
     new Map())
+
+  /**
+   * Between a track going and its replacement coming alive, `data-pill-carry` on <html> hides the current item's own
+   * pre-measure pill: a module page's server HTML can be on screen for a frame before it hydrates, and that pill
+   * would flash at the new item before the slide. A track coming alive (or CARRY_MS) lifts it.
+   */
+  let carryTimer: ReturnType<typeof setTimeout> | undefined
+  function holdSelfPills(on: boolean) {
+    clearTimeout(carryTimer)
+    const root = document.documentElement
+    if (!on) return root.removeAttribute('data-pill-carry')
+    root.setAttribute('data-pill-carry', '')
+    carryTimer = setTimeout(() => root.removeAttribute('data-pill-carry'), CARRY_MS)
+  }
 </script>
 
 <script lang="ts" generics="T extends string | null = string">
@@ -107,6 +121,7 @@
     }
     // While a carried pill waits for its first frame, the observer's first call must not move it.
     let holding = false
+    holdSelfPills(false)
     if (carryPending) {
       // A fresh track replacing one a navigation took away: the pill starts where the old one stood, then slides.
       carryPending = false
@@ -130,7 +145,10 @@
     for (const child of track.children) observer.observe(child)
     return () => {
       observer.disconnect()
-      if (pill) carried.set(key, { ...pill, at: Date.now() })
+      if (pill) {
+        carried.set(key, { ...pill, at: Date.now() })
+        holdSelfPills(true)
+      }
     }
   }
 
@@ -184,6 +202,7 @@
         href={resolved ? tab.href : appHref(tab.href)}
         aria-current={on ? 'page' : undefined}
         data-pill-on={on ? '' : undefined}
+        data-pill-self={on && !pill ? '' : undefined}
         data-testid={tabTestId(tab.id)}
         title={tab.title ?? (iconOnly ? tab.label : undefined)}
         onclick={tab.onclick}
@@ -201,6 +220,7 @@
         tabindex={(role === 'tablist' || role === 'radiogroup') && !on ? -1 : undefined}
         disabled={tab.disabled}
         data-pill-on={on ? '' : undefined}
+        data-pill-self={on && !pill ? '' : undefined}
         data-testid={tabTestId(tab.id)}
         title={tab.title ?? (iconOnly ? tab.label : undefined)}
         onclick={() => onselect?.(tab.id)}
@@ -242,6 +262,10 @@
     box-shadow:
       0 1px 3px rgb(0 0 0 / 0.12),
       0 0 0 0.5px rgb(0 0 0 / 0.06);
+  }
+  :global(:root[data-pill-carry]) .pill-tabs-pill[data-pill-self] {
+    background: transparent;
+    box-shadow: none;
   }
   .pill-tabs-label {
     display: inline-flex;
