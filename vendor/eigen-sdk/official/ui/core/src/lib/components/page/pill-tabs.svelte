@@ -85,10 +85,16 @@
     class?: string
   } = $props()
 
-  let pill = $state<{ x: number; w: number } | null>(null)
-  let animate = $state(false)
-
   const carryKey = $derived(`${label}|${tabs.map((t) => t.id).join(',')}`)
+  // Read once, as the track is created: the first paint already shows the pill where the replaced track had it
+  // (read later, the current item would paint its own pill for a frame first).
+  // svelte-ignore state_referenced_locally
+  const carriedIn: Carry | undefined = ((c) => (c && (c.at === undefined || Date.now() - c.at < CARRY_MS) ? c : undefined))(
+    carried.get(carryKey),
+  )
+  let pill = $state<{ x: number; w: number } | null>(carriedIn ? { x: carriedIn.x, w: carriedIn.w } : null)
+  let animate = $state(false)
+  let carryPending = carriedIn !== undefined
 
   function measure(track: HTMLElement) {
     // Reads `current` so the attachment re-places the pill when the item changes.
@@ -99,13 +105,12 @@
       pill = active ? { x: active.offsetLeft, w: active.offsetWidth } : null
       if (pill) carried.set(key, { ...pill })
     }
-    const from = animate ? undefined : carried.get(key)
     // While a carried pill waits for its first frame, the observer's first call must not move it.
     let holding = false
-    if (from && (from.at === undefined || Date.now() - from.at < CARRY_MS)) {
-      // A fresh track replacing one a navigation took away: paint the pill where the old one stood, then slide.
+    if (carryPending) {
+      // A fresh track replacing one a navigation took away: the pill starts where the old one stood, then slides.
+      carryPending = false
       holding = true
-      pill = { x: from.x, w: from.w }
       requestAnimationFrame(() => {
         animate = true
         requestAnimationFrame(() => {
