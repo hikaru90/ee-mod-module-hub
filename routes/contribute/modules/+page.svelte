@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SearchIcon from '@lucide/svelte/icons/search'
   import type { actions, load } from './+page.server'
   import { messageFns } from 'eigen-sdk/official'
   import { docTitle, enhance, PageFrame, PageHeader, uiLocale, type PageProps } from 'eigen-sdk/official/ui'
@@ -42,12 +43,22 @@
   <div class="mt-6 grid gap-6 @3xl:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
     <section aria-label={m.modules_hub_published_label()} class="min-w-0">
       <form method="GET" class="mb-3">
-        <input
-          name="q"
-          value={data.query}
-          placeholder={m.modules_hub_find_placeholder()}
-          class="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm"
-        />
+        <!-- The kit's search field look (owner 2026-12-21): card fill on the buttons' rim and corners. -->
+        <div class="relative">
+          <SearchIcon
+            class="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            name="q"
+            value={data.query}
+            placeholder={m.modules_hub_find_placeholder()}
+            aria-label={m.modules_hub_find_placeholder()}
+            class="surface-rim h-8 w-full min-w-0 rounded-md bg-card pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        </div>
       </form>
       {#if data.list.modules.length === 0}
         <p class="text-sm text-foreground/60">{m.modules_hub_none_published()}</p>
