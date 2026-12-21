@@ -1,6 +1,6 @@
 {
   "$comment": "Written by the core's scripts/sdk-vendor.mjs: the core sources the UI kit reaches, copied with $lib rewritten to relative paths. Never edit; re-vendor.",
-  "commit": "e22face8e0db1255976b5bc0cb81f8daf30ade70",
+  "commit": "abcf5fc769024e8dabb0559e081fe1642d9daa6c",
   "files": [
     {
       "path": "official/ui/core/contracts/official-module.ts",
@@ -165,7 +165,7 @@
     {
       "path": "official/ui/core/src/lib/components/page/pill-tabs.svelte",
       "source": "src/lib/components/page/pill-tabs.svelte",
-      "sha256": "04ebefd816b1bc492358b2c0a4ac8bb48f23a9bca18cdaf34c61350ab0292162"
+      "sha256": "d61402de09531b19ab80f5f7bf69b53b1313401ad95457085468cf0a4d07e18c"
     },
     {
       "path": "official/ui/core/src/lib/components/page/public-frame.svelte",
@@ -373,14 +373,19 @@
       "sha256": "e0bb8672d0c3c6c0dcdbd3bb8467dbe2c6c8eb4208376d774e2023440cd7da6e"
     },
     {
+      "path": "official/ui/core/src/lib/components/ui/avatar/avatar-size.ts",
+      "source": "src/lib/components/ui/avatar/avatar-size.ts",
+      "sha256": "a2a46122619f335b124194d6af5d21d5259e498be80ac749c62b05c71a98fbfa"
+    },
+    {
       "path": "official/ui/core/src/lib/components/ui/avatar/avatar.svelte",
       "source": "src/lib/components/ui/avatar/avatar.svelte",
-      "sha256": "7eff56788819badbfed4b5ea1e2aae60b7d72e07939bd3fca2af9e3da9415a30"
+      "sha256": "3576189796ab759f29eaa780d8d9cde0a470397583a4bd9f1e2edc98e33ad56d"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/avatar/index.ts",
       "source": "src/lib/components/ui/avatar/index.ts",
-      "sha256": "e1b2a10bb6064c61d495051abd9c272a123ff4cb5bcea82b9f32a925c5643e64"
+      "sha256": "c562d216a2585bca674c1cfffd8b6f8adebd50aab853f5c3e453a029a0408091"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/badge/badge-variants.ts",
@@ -680,7 +685,7 @@
     {
       "path": "official/ui/core/src/lib/components/ui/empty/empty-title.svelte",
       "source": "src/lib/components/ui/empty/empty-title.svelte",
-      "sha256": "dbd29b2999c74709ab93f3b5f45a606987d03c5aa979b22a83722234c09ef383"
+      "sha256": "6e7b36dc02e8e53ef8628b3c748f0d86d250b7ea9c70e25978c21d78cdc240c3"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/empty/empty.svelte",

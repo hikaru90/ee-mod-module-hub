@@ -10,8 +10,11 @@
 	}: WithElementRef<HTMLAttributes<HTMLDivElement>> = $props();
 </script>
 
+<!-- An empty state's title is its heading (screen readers jump to it; level 3 like a card's title). -->
 <div
 	bind:this={ref}
+	role="heading"
+	aria-level={3}
 	data-slot="empty-title"
 	class={cn("text-sm font-medium", className)}
 	{...restProps}

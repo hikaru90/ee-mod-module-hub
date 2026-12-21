@@ -203,14 +203,19 @@
     flex-direction: column;
     align-items: center;
   }
-  .pill-tabs-reserve::after {
-    content: attr(data-label);
+  /* The width twin: a zero-height flex item (the span itself — an inline ::after inside it would
+     still open a line box and push the label up), as wide as the label in the selected weight. */
+  .pill-tabs-reserve {
+    display: block;
     height: 0;
     overflow: hidden;
     visibility: hidden;
-    font-weight: 500;
     user-select: none;
     pointer-events: none;
+  }
+  .pill-tabs-reserve::after {
+    content: attr(data-label);
+    font-weight: 500;
   }
   :global(.dark) .pill-tabs-pill {
     /* Dark raises by a lighter step, not a shadow (layout.css, Ocean dark). */
