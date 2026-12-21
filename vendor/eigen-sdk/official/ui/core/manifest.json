@@ -1,6 +1,6 @@
 {
   "$comment": "Written by the core's scripts/sdk-vendor.mjs: the core sources the UI kit reaches, copied with $lib rewritten to relative paths. Never edit; re-vendor.",
-  "commit": "e8f4d608d7a77bd54049703a8ce485f85ef69b8d",
+  "commit": "81b0d098cbbf1dc489d7c9a570472789c0397d68",
   "files": [
     {
       "path": "official/ui/core/contracts/official-module.ts",
@@ -10,7 +10,7 @@
     {
       "path": "official/ui/core/src/lib/access/capabilities.ts",
       "source": "src/lib/access/capabilities.ts",
-      "sha256": "b121da7c91259724696cb28e9effc31f5e3dd51853b1e43fc2cdf73ad386b108"
+      "sha256": "e4b8c4771967f7a49f8f83573f0b2bb0a6981064ac5b09109a174c1269da42f4"
     },
     {
       "path": "official/ui/core/src/lib/ai-usage/billing.ts",
@@ -850,7 +850,7 @@
     {
       "path": "official/ui/core/src/lib/components/ui/item/item.svelte",
       "source": "src/lib/components/ui/item/item.svelte",
-      "sha256": "da6958c5e1409370dee7106885de15a24fbe6780fad8065c10ad1392cd06bc99"
+      "sha256": "500009c99d0fefccb8527bffc1e45759b51011bad6944365c4b5db8e933b27db"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/kbd/index.ts",
@@ -1370,7 +1370,7 @@
     {
       "path": "official/ui/core/src/lib/shell/company-nav.ts",
       "source": "src/lib/shell/company-nav.ts",
-      "sha256": "4e16d3445e342cb923116f45d81d2997f990ec9fb2637172245f872e0df6ac4c"
+      "sha256": "36500bb9cbe2984d8f47dbf6cf1e3614177d9462a88aaaceb17acac6037894a4"
     },
     {
       "path": "official/ui/core/src/lib/shell/href.ts",
@@ -1623,6 +1623,7 @@
         "nav_company_brand",
         "nav_company_coworkers",
         "nav_company_info",
+        "nav_company_ledger",
         "nav_company_members",
         "nav_company_org",
         "nav_company_profile",
@@ -1846,7 +1847,7 @@
       "files": [
         {
           "path": "official/ui/core/src/lib/paraglide/messages/_index.js",
-          "sha256": "cae862ba5b75984a6f6b9822aef60fd9ba9570765ae63a4756ea74e424c73f65"
+          "sha256": "b1f0204abc559311e24fcdf9aea90a65c63fffab86a6296f6857e3d164e7608b"
         },
         {
           "path": "official/ui/core/src/lib/paraglide/messages/ai_usage_billing_line.js",
@@ -2387,6 +2388,10 @@
         {
           "path": "official/ui/core/src/lib/paraglide/messages/nav_company_info.js",
           "sha256": "04437ebca2d5baa042e4c792be0e1b31c1d7ad2e98708833b655e3aaf14a08d2"
+        },
+        {
+          "path": "official/ui/core/src/lib/paraglide/messages/nav_company_ledger.js",
+          "sha256": "0981da372f4fac72f5a1bdbfbe0846c80660a133171ee6e778909352ac0f5c53"
         },
         {
           "path": "official/ui/core/src/lib/paraglide/messages/nav_company_members.js",

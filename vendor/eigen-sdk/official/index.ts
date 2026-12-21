@@ -106,3 +106,5 @@ export * from './email-audience'
 export * from './ai-readiness'
 // ── module i18n on the server (appended, coreApi 1.12.0): the reader's language (readerLocale, toolLocale, …) ──
 export * from './reader-locale'
+// ── GoBD archive (appended, coreApi 1.15.0): put/get/find/link, no delete or update (ctx.archive) ──
+export * from './archive'

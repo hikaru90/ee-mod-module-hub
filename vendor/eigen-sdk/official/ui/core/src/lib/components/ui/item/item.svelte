@@ -38,7 +38,7 @@
 		size,
 		href,
 		...restProps
-	}: WithElementRef<HTMLAttributes<HTMLDivElement>> & {
+	}: WithElementRef<HTMLAttributes<HTMLElement>> & {
 		child?: Snippet<[{ props: Record<string, unknown> }]>;
 		/** A link row: the Item renders as the <a> itself (no `child` snippet needed). */
 		href?: string;

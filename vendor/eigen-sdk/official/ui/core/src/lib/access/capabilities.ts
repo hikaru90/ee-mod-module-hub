@@ -37,6 +37,11 @@ export const CAPABILITIES = [
   'repos.manage',
   /** Drive: Run / Stop / Restart a web app folder on this server (plan/phase-drive-app-preview.md). */
   'drive.run_apps',
+  /**
+   * Business ledger → Archive: legal holds, the financial-institution setting and the full check.
+   * Every member opens /ledger (no guard): they file documents and read what they may see there.
+   */
+  'ledger.manage',
 ] as const
 
 export type Capability = (typeof CAPABILITIES)[number]

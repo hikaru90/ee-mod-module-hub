@@ -62,6 +62,8 @@ export const COMPANY_SECTIONS: readonly CompanySection[] = [
     '/m/memory/overview',
     '/m/memory/settings',
   ]),
+  // The business ledger (GoBD): the archive first, the journal later — every member (their own documents).
+  section('ledger', (o) => m.nav_company_ledger({}, o), '/ledger/archive', ['/ledger']),
 ]
 
 export function companySections(capabilities: Capabilities): CompanySection[] {
