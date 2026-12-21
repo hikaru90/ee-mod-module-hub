@@ -1,6 +1,6 @@
 {
   "$comment": "Written by the core's scripts/sdk-vendor.mjs: the core sources the UI kit reaches, copied with $lib rewritten to relative paths. Never edit; re-vendor.",
-  "commit": "d00264dd27b057da5325dc9ea8e7bfa9304a042b",
+  "commit": "e22face8e0db1255976b5bc0cb81f8daf30ade70",
   "files": [
     {
       "path": "official/ui/core/contracts/official-module.ts",
@@ -165,7 +165,7 @@
     {
       "path": "official/ui/core/src/lib/components/page/pill-tabs.svelte",
       "source": "src/lib/components/page/pill-tabs.svelte",
-      "sha256": "715e9a7879e964af30857173f446c431d7d170bef51e9968cc48944c557daedb"
+      "sha256": "04ebefd816b1bc492358b2c0a4ac8bb48f23a9bca18cdaf34c61350ab0292162"
     },
     {
       "path": "official/ui/core/src/lib/components/page/public-frame.svelte",
@@ -355,7 +355,7 @@
     {
       "path": "official/ui/core/src/lib/components/ui/avatar/avatar-fallback.svelte",
       "source": "src/lib/components/ui/avatar/avatar-fallback.svelte",
-      "sha256": "5c44adaa7934179e30d2f60ec6699a35518a2429b796471ace83624897bf03c7"
+      "sha256": "aba867945fad9195dfbd37e935754e8509e64bf2417b261bcde67887437cb6d0"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/avatar/avatar-group-count.svelte",
@@ -425,7 +425,7 @@
     {
       "path": "official/ui/core/src/lib/components/ui/button/button-variants.ts",
       "source": "src/lib/components/ui/button/button-variants.ts",
-      "sha256": "2139fa4f13c36ecb4675163ba088c76bcd2d95f845548a7de84529ede6897924"
+      "sha256": "db225cd8ba603a57221d698064dae633d927abfb6416d55384f2c777f0949abb"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/button/button.svelte",
@@ -850,7 +850,7 @@
     {
       "path": "official/ui/core/src/lib/components/ui/item/item.svelte",
       "source": "src/lib/components/ui/item/item.svelte",
-      "sha256": "500009c99d0fefccb8527bffc1e45759b51011bad6944365c4b5db8e933b27db"
+      "sha256": "d198c697bd4d40ff5a0e27347a928c3f0c2fb2017ed7f8ab7f65df4ee8de6f11"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/kbd/index.ts",
@@ -1080,7 +1080,7 @@
     {
       "path": "official/ui/core/src/lib/components/ui/typography/heading.svelte",
       "source": "src/lib/components/ui/typography/heading.svelte",
-      "sha256": "b303492531615a9418e4f0caa518b41a1c60746fbbf90d2b3c0cf76968ff4d48"
+      "sha256": "bd357a835cec6a489d80b1eeb5ea74734d973345d8cb05764a9a580898537723"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/typography/index.ts",
@@ -1095,7 +1095,7 @@
     {
       "path": "official/ui/core/src/lib/components/user-avatar.svelte",
       "source": "src/lib/components/user-avatar.svelte",
-      "sha256": "83eb4a36950c0f8d0f2f72a3fdcb8b982824d7c679ecf83bcc86f5d7bdb72795"
+      "sha256": "c691fe0bc43b6049d4e4b6f433ce2a4953a7b25465bd0c9cd5608dc743b98b80"
     },
     {
       "path": "official/ui/core/src/lib/core-modules/email/platform/dns.ts",

@@ -22,7 +22,7 @@ export const buttonVariants = tv({
       // On an always-dark surface (the call stage, owner 2026-12-21): white on a faint white fill; `aria-pressed`
       // (a toggle that is on — mic off, camera off) turns it solid white. Hang up / leave is `destructive`.
       // The one solid red: ending something live (hang up, leave the call). Everything else destructive is the tint.
-      danger: 'surface-rim bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive',
+      danger: 'surface-rim bg-destructive text-white hover:brightness-95 focus-visible:ring-destructive',
       inverse:
         'bg-white/10 text-white hover:bg-white/20 aria-pressed:bg-white aria-pressed:text-neutral-950 focus-visible:ring-white/60',
     },

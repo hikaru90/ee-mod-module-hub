@@ -1,6 +1,6 @@
 <script lang="ts" module>
-  import { AVATAR_PX, type AvatarSize } from './ui/avatar'
-  export { AVATAR_PX, type AvatarSize }
+  import { AVATAR_PX as PX_OF, type AvatarSize as Size } from './ui/avatar'
+  export { AVATAR_PX, type AvatarSize } from './ui/avatar'
 
   /** The status dot on an avatar of `px`: about 30 % of it (24 → 8, 32 → 10, 48 → 14), never under 8. */
   export function presenceDotPx(px: number): number {
@@ -41,7 +41,7 @@
   }: {
     name: string | null | undefined
     image?: string | null
-    size?: AvatarSize
+    size?: Size
     round?: boolean
     /** The person's status: a dot on the avatar's corner (none when null). */
     presence?: PresenceView | null
@@ -53,7 +53,7 @@
   } = $props()
 
   let status = $state<'loading' | 'loaded' | 'error'>('loading')
-  const px = $derived(AVATAR_PX[size])
+  const px = $derived(PX_OF[size])
   const label = $derived(name?.trim() || m.ui_avatar_unknown_person())
   const dot = $derived(presenceDotPx(px))
   /**

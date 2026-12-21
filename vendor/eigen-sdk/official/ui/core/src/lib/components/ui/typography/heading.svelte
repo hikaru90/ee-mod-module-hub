@@ -13,6 +13,7 @@
    */
   type Level = 1 | 2 | 3
   let {
+    ref = $bindable(null),
     level = 2,
     as,
     class: className,
@@ -22,12 +23,15 @@
     level?: Level
     as?: 'h1' | 'h2' | 'h3' | 'h4' | 'div' | 'span' | 'legend'
     children?: Snippet
+    /** The rendered element (focus a heading after a view change). */
+    ref?: HTMLElement | null
   } = $props()
 
   const STYLE: Record<Level, string> = { 1: 'type-title', 2: 'type-section', 3: 'type-label' }
 </script>
 
 <svelte:element
+  bind:this={ref}
   this={as ?? `h${level}`}
   data-slot="heading"
   data-level={level}

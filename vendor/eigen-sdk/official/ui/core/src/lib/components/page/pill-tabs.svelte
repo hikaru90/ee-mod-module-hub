@@ -1,6 +1,7 @@
 <script lang="ts" generics="T extends string | null = string">
   /* eslint-disable svelte/no-navigation-without-resolve -- tab hrefs go through appHref(), which calls resolve() */
   import type { Component, Snippet } from 'svelte'
+  import type { Pathname } from '../../../../app-types'
   import { appHref } from '../../shell/href'
 
   /**
@@ -136,7 +137,7 @@
     } ${on && !pill ? 'pill-tabs-pill' : ''}`}
     {#if tab.href !== undefined}
       <a
-        href={resolved ? tab.href : appHref(tab.href)}
+        href={resolved ? tab.href : appHref(tab.href as Pathname)}
         aria-current={on ? 'page' : undefined}
         data-pill-on={on ? '' : undefined}
         data-testid={tabTestId(tab.id)}
@@ -176,7 +177,6 @@
     {@render items()}
   </nav>
 {:else}
-  <!-- svelte-ignore a11y_interactive_supports_focus -->
   <div
     class="relative flex h-(--control-h) max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-muted p-1 {fill
       ? 'w-full'

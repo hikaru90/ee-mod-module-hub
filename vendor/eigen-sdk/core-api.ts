@@ -10592,6 +10592,13 @@ export type CoreApiTools = {
           "userId": string
         }) | null
         "language": string | null
+        "last": ({
+          "at": string
+          "author": "visitor" | "bot" | "person"
+          "failed": boolean
+          "personId": string | null
+          "text": string
+        }) | null
         "lastMessageAt": string
         "mood": ("calm" | "unsure" | "annoyed" | "angry") | null
         "plan": ("pro" | "free") | null

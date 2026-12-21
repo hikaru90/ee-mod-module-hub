@@ -76,6 +76,8 @@ export type ModuleIslandProps = {
   url: string
   params: Record<string, string>
   status: number
+  /** A page island's route pattern (`/m/x/[id]`): one client entry serves all of a module's pages. Absent for an embed. */
+  route?: string
   coreData?: Record<string, unknown>
 }
 
