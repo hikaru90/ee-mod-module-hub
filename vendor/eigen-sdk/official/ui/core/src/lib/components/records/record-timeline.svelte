@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Heading } from '../ui/typography'
   /* eslint-disable svelte/no-navigation-without-resolve -- hrefs arrive in the view model, already resolved by the module (or mailto:/tel:/external) */
   import ArrowRightLeft from '@lucide/svelte/icons/arrow-right-left'
   import Mail from '@lucide/svelte/icons/mail'
@@ -51,7 +52,7 @@
 <div class="flex flex-col gap-5" data-testid="record-timeline" aria-busy={loading}>
   {#each days as group (group.day)}
     <section class="flex flex-col gap-1" aria-label={dayLabel(group.day, today)}>
-      <h4 class="pb-1 text-xs font-medium text-muted-foreground">{dayLabel(group.day, today)}</h4>
+      <Heading level={3} as="h4" class="pb-1 text-muted-foreground">{dayLabel(group.day, today)}</Heading>
       <ol class="flex flex-col">
         {#each group.items as item, i (item.id)}
           {@const Icon = ICONS[item.kind]}
@@ -59,8 +60,8 @@
             {#if i < group.items.length - 1}
               <span class="absolute top-7 bottom-0 left-[13px] w-px bg-border" aria-hidden="true"></span>
             {/if}
-            <span class="grid size-7 shrink-0 place-items-center rounded-full border border-border bg-card text-muted-foreground">
-              <Icon class="size-3.5" aria-label={timelineKindLabel(item.kind)} />
+            <span class="flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground">
+              <Icon class="size-3" aria-label={timelineKindLabel(item.kind)} />
             </span>
             <div class="flex min-w-0 flex-1 flex-col gap-0.5 pt-1">
               <div class="flex min-w-0 items-baseline gap-2">

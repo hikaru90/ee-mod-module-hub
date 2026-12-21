@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Heading } from '../components/ui/typography'
   import type { OrgNode, OrgPerson } from './org-tree'
   import type { SubmitFunction } from '@sveltejs/kit'
   import List from '@lucide/svelte/icons/list'
@@ -146,13 +147,13 @@
             <UserAvatar
               name={p.name}
               image={p.image ?? null}
-              size="md"
+             
               testid="org-seat-avatar"
             />
             <div class="min-w-0 flex-1">
-              <h3
+              <Heading level={3}
                 id="diagram-seat-name-{p.id}"
-                class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-semibold"
+                class="flex-wrap gap-x-1.5 gap-y-0.5"
               >
                 <a
                   href={resolve('/(nucleus)/settings/org/[id]', { id: p.id })}
@@ -171,7 +172,7 @@
                 {#if p.id === me.id}
                   <span class="text-xs font-normal text-muted-foreground">{m.org_you()}</span>
                 {/if}
-              </h3>
+              </Heading>
               <p class="truncate text-xs text-muted-foreground" data-testid="org-seat-title">
                 {p.title ?? m.org_no_title()}
               </p>

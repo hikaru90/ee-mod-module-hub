@@ -1,4 +1,6 @@
 <script lang="ts">
+  import * as Item from '../ui/item'
+  import { Heading } from '../ui/typography'
   import Plus from '@lucide/svelte/icons/plus'
   import { tick } from 'svelte'
   import { Button } from '../ui/button'
@@ -192,7 +194,7 @@
           style:box-shadow={column.stage ? undefined : 'inset 0 0 0 1px var(--muted-foreground)'}
           aria-hidden="true"
         ></span>
-        <h3 class="truncate font-medium text-foreground">{column.stage?.title ?? m.records_board_no_stage()}</h3>
+        <Heading level={3} class="text-foreground"><span class="truncate">{column.stage?.title ?? m.records_board_no_stage()}</span></Heading>
         <span class="text-muted-foreground tabular-nums" data-testid="records-board-count">{column.cards.length}</span>
         {#if sum}
           <span class="ml-auto truncate text-muted-foreground tabular-nums" title={sum.title} data-testid="records-board-sum">{total(column.cards)}</span>
@@ -209,12 +211,18 @@
             {#if target && target.stage === stageId && target.before === row.id}
               <span class="absolute -top-1 right-1 left-1 h-0.5 rounded-full bg-ring" aria-hidden="true"></span>
             {/if}
-            <button
-              type="button"
+            <Item.Root
+              variant="outline"
+              size="xs"
               class={[
-                'flex w-full flex-col gap-1.5 rounded-lg border border-border bg-card px-2.5 py-2 text-left shadow-xs transition-shadow hover:shadow-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                'flex-col flex-nowrap items-stretch gap-1.5 rounded-lg bg-card text-left shadow-xs transition-shadow [button]:hover:bg-card hover:shadow-sm',
                 dragging?.id === row.id ? 'opacity-40' : '',
-              ]}
+              ].join(' ')}
+            >
+            {#snippet child({ props })}
+            <button
+              {...props}
+              type="button"
               draggable="true"
               ondragstart={(e) => onDragStart(e, row)}
               ondragend={onDragEnd}
@@ -225,8 +233,8 @@
               data-testid="records-card"
             >
               <span class="flex min-w-0 items-center gap-2">
-                <UserAvatar name={row.title} image={row.image ?? null} size="xs" testid="records-card-avatar" />
-                <span class="truncate text-sm font-medium text-foreground">{row.title}</span>
+                <UserAvatar name={row.title} image={row.image ?? null} size="sm" testid="records-card-avatar" />
+                <span class="type-label truncate text-foreground">{row.title}</span>
               </span>
               {#each fields as field (field.id)}
                 {@const value = row.values[field.id]}
@@ -238,6 +246,8 @@
                 {/if}
               {/each}
             </button>
+            {/snippet}
+            </Item.Root>
           </li>
         {/each}
         {#if target && target.stage === stageId && target.before === null}
@@ -258,7 +268,7 @@
             aria-label={m.records_board_add_to({ stage: stage.title })}
             data-testid="records-board-add"
           >
-            <Plus class="size-3.5" aria-hidden="true" />{m.records_board_add()}
+            <Plus class="size-3" aria-hidden="true" />{m.records_board_add()}
           </Button>
         </div>
       {/if}

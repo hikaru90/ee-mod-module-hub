@@ -8,7 +8,7 @@ import { type VariantProps, tv } from 'tailwind-variants'
  * them; the CSS stays only while released module bundles still use it): every chip is a Badge.
  */
 export const badgeVariants = tv({
-  base: 'h-(--control-h-xs) gap-1.5 rounded-full border border-transparent px-2.5 font-mono text-xs leading-none font-normal whitespace-nowrap tabular-nums transition-all has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&>svg]:size-(--icon-xs)! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none',
+  base: 'h-(--control-h-xs) gap-1.5 rounded-full border border-transparent px-2.5 font-mono text-xs leading-none font-normal whitespace-nowrap tabular-nums transition-all has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 has-[>[data-slot=avatar]:first-child]:pl-0.5 [&>svg]:size-(--icon-xs)! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none',
   variants: {
     variant: {
       default: 'bg-primary text-primary-foreground [a]:hover:bg-primary/80',

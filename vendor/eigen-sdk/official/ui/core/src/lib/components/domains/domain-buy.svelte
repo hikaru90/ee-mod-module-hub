@@ -338,7 +338,7 @@
     </form>
   {:else if stage === 'confirm' && chosen}
     <div data-testid="domain-confirm">
-      <p class="text-base">
+      <p class="type-body">
         <span class="font-medium">{chosen.name}</span>
         {m.domains_costs_per_year({ price })}
       </p>

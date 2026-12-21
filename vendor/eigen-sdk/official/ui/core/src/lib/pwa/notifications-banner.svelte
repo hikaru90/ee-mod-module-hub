@@ -135,7 +135,7 @@
 
 {#if visible && variant === 'top'}
   <div
-    class="sticky top-0 z-30 flex shrink-0 items-center gap-2 border-b border-border bg-background px-3 py-2 text-[13px]"
+    class="sticky top-0 z-30 flex shrink-0 items-center gap-2 border-b border-border bg-background px-3 py-2 type-body"
     role="status"
     aria-label={m.pwa_banner_region()}
     data-testid="push-banner"
@@ -152,7 +152,7 @@
 {:else if visible}
   <div
     class={[
-      'flex gap-2.5 rounded-lg border border-border bg-background p-3 text-[13px]',
+      'flex gap-2.5 rounded-lg border border-border bg-background p-3 type-body',
       variant === 'sidebar' && 'mx-2 mt-3 shadow-xs',
       variant === 'floating' &&
         'fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-sm shadow-lg',
@@ -162,7 +162,7 @@
     data-testid="push-banner"
     data-state={promptState}
   >
-    <BellRing class="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+    <BellRing class="size-4 shrink-0 text-primary" aria-hidden="true" />
     <div class="min-w-0 flex-1">
       {#if promptState === 'ask'}
         <p class="font-medium">{m.pwa_banner_ask_title()}</p>
@@ -208,7 +208,7 @@
         aria-label={m.pwa_banner_not_now()}
         title={m.pwa_banner_not_now()}
         data-testid="push-banner-dismiss"
-        onclick={dismiss}><X class="size-3.5" aria-hidden="true" /></Button
+        onclick={dismiss}><X aria-hidden="true" /></Button
       >
     {/if}
   </div>

@@ -57,7 +57,7 @@
         data-testid="agenda-field-minutes"
       />
       <Button variant="ghost" size="icon-xs" class={icon} disabled={i === 0} aria-label={m.calls_agenda_move_up()} onclick={() => move(i, -1)}
-        ><ArrowUp class="size-3.5" /></Button
+        ><ArrowUp /></Button
       >
       <Button
         variant="ghost"
@@ -65,10 +65,10 @@
         class={icon}
         disabled={i === rows.length - 1}
         aria-label={m.calls_agenda_move_down()}
-        onclick={() => move(i, 1)}><ArrowDown class="size-3.5" /></Button
+        onclick={() => move(i, 1)}><ArrowDown /></Button
       >
       <Button variant="ghost" size="icon-xs" class={icon} aria-label={m.calls_agenda_remove_point()} onclick={() => remove(i)}
-        ><X class="size-3.5" /></Button
+        ><X /></Button
       >
     </div>
   {/each}
@@ -77,6 +77,6 @@
     size="xs"
     class={['self-start', dark ? 'text-neutral-300 hover:bg-white/10 hover:text-white' : 'text-muted-foreground']}
     data-testid="agenda-field-add"
-    onclick={add}><Plus class="size-3.5" /> {m.calls_agenda_add_point()}</Button
+    onclick={add}><Plus /> {m.calls_agenda_add_point()}</Button
   >
 </div>

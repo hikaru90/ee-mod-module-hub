@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Heading } from '../ui/typography'
   /* eslint-disable svelte/no-navigation-without-resolve -- hrefs arrive in the view model, already resolved by the module (or mailto:/tel:/external) */
   import UserAvatar from '../user-avatar.svelte'
   import { m } from '../../paraglide/messages.js'
@@ -14,13 +15,13 @@
     {#each groups as group (group.id)}
       {#if group.records.length}
         <section class="flex flex-col gap-1.5" aria-label={group.title}>
-          <h4 class="text-xs font-medium text-muted-foreground">
+          <Heading level={3} as="h4" class="text-muted-foreground">
             {group.title} <span class="tabular-nums">{group.records.length}</span>
-          </h4>
+          </Heading>
           <ul class="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
             {#each group.records as r (r.id)}
               <li class="flex items-center gap-2.5 px-3.5 py-2 text-sm" data-testid="related-record">
-                <UserAvatar name={r.title} image={r.image ?? null} size="xs" testid="related-record-avatar" />
+                <UserAvatar name={r.title} image={r.image ?? null} size="sm" testid="related-record-avatar" />
                 {#if r.href}
                   <a class="min-w-0 truncate font-medium hover:underline" href={r.href}>{r.title}</a>
                 {:else}

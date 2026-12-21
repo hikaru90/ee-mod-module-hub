@@ -1,6 +1,6 @@
 {
   "$comment": "Written by the core's scripts/sdk-vendor.mjs: the core sources the UI kit reaches, copied with $lib rewritten to relative paths. Never edit; re-vendor.",
-  "commit": "9ebaf4e1e7976e7c2a6346c51a7c304ab66b9ea7",
+  "commit": "3cd40f99f34481320c61bd5d7a9dca3e5538da72",
   "files": [
     {
       "path": "official/ui/core/contracts/official-module.ts",
@@ -70,22 +70,22 @@
     {
       "path": "official/ui/core/src/lib/components/domains/domain-buy.svelte",
       "source": "src/lib/components/domains/domain-buy.svelte",
-      "sha256": "0e664bfad40889f3162043311c769d8c824b1ca565cc62be689bffe8b1d6c92a"
+      "sha256": "ac11d1a514ce31f046c8ec534695c8e57a465faba352dfcebec6f3f5bf1e7e11"
     },
     {
       "path": "official/ui/core/src/lib/components/domains/domain-connect.svelte",
       "source": "src/lib/components/domains/domain-connect.svelte",
-      "sha256": "f595e204d645216b07bb0a5c26c05308d75ee4a97f6c72b0abe856f84880354d"
+      "sha256": "b98f72aa5349bc512c1cf218531388590eba5922dbcce4ee1b21739d91a9926c"
     },
     {
       "path": "official/ui/core/src/lib/components/domains/domain-progress.svelte",
       "source": "src/lib/components/domains/domain-progress.svelte",
-      "sha256": "83d1c1f97aca6c219c5a7bd6ed33cc3eeffc9d418e6a2aa614c7d88148d627da"
+      "sha256": "e952b0e9193f9e6cf4fe0c30ed5003f8bfc0b21c4a060374569f10e759003d38"
     },
     {
       "path": "official/ui/core/src/lib/components/email/copy-button.svelte",
       "source": "src/lib/components/email/copy-button.svelte",
-      "sha256": "6b5bd1b1b8a00537bef86629bce3643de77e35909520c1ab510a0ced502ce433"
+      "sha256": "93f154b069ec30bb42b57d1ffa7a35070725e33af991dd42b3a4c008aa099a70"
     },
     {
       "path": "official/ui/core/src/lib/components/email/dns-records-table.svelte",
@@ -105,7 +105,7 @@
     {
       "path": "official/ui/core/src/lib/components/event-form/agenda-field.svelte",
       "source": "src/lib/components/event-form/agenda-field.svelte",
-      "sha256": "e91f635e986a006753d3709e53715ee29f39a91a115ca70f088b9d696f3ad32a"
+      "sha256": "1f529956ff13e77648ee4e919f13a33287cdb9da24ba36f1875b498c69371a44"
     },
     {
       "path": "official/ui/core/src/lib/components/event-form/agenda-rows.ts",
@@ -125,7 +125,7 @@
     {
       "path": "official/ui/core/src/lib/components/event-form/guest-picker.svelte",
       "source": "src/lib/components/event-form/guest-picker.svelte",
-      "sha256": "50b7c291d990a9942026b9f04b903d48a809891562a557a9416e7941bd9593c9"
+      "sha256": "49b2595be5a8347a3a23d4022a295be9909c7aaa360224926cd484f82f81dcd0"
     },
     {
       "path": "official/ui/core/src/lib/components/keys/enter-sends.ts",
@@ -165,7 +165,7 @@
     {
       "path": "official/ui/core/src/lib/components/page/pill-tabs.svelte",
       "source": "src/lib/components/page/pill-tabs.svelte",
-      "sha256": "3e8e40d2c8d84a32b29a707b815c9c7903fc07d293776803f1815ba4a0b8843d"
+      "sha256": "71ee3316c9d54561e4536e9142911474233dd54e29a80a413ee52c96960df139"
     },
     {
       "path": "official/ui/core/src/lib/components/page/public-frame.svelte",
@@ -200,12 +200,12 @@
     {
       "path": "official/ui/core/src/lib/components/records/editors/option-picker.svelte",
       "source": "src/lib/components/records/editors/option-picker.svelte",
-      "sha256": "f0fb3db6959d983dbb6d89fc56eb320bc139ce60696b79715e933431f12bdc6b"
+      "sha256": "2fec4e38e34c2b41e10afe85e0670e99544cb04ef4ddc21f42568ce1bd3f41ea"
     },
     {
       "path": "official/ui/core/src/lib/components/records/editors/value-display.svelte",
       "source": "src/lib/components/records/editors/value-display.svelte",
-      "sha256": "b5e0333f9b9d245175569591f7fe928ff22cb41bd114cbb9938728c1c9593295"
+      "sha256": "b94412ec533103675b8aa6c1e3f86a84429e6641f840ffc328c94fc877814331"
     },
     {
       "path": "official/ui/core/src/lib/components/records/editors/value-editor.svelte",
@@ -230,7 +230,7 @@
     {
       "path": "official/ui/core/src/lib/components/records/record-fields.svelte",
       "source": "src/lib/components/records/record-fields.svelte",
-      "sha256": "66e04b2f6e41c7148cbedcb06bd711eab499dbec54c42a75ba7b9c0a7310962d"
+      "sha256": "21523c26d763bf2cf5e00df579496bc4ec0cc13fc17871c0fac3660a659ab5cd"
     },
     {
       "path": "official/ui/core/src/lib/components/records/record-highlights.svelte",
@@ -245,32 +245,32 @@
     {
       "path": "official/ui/core/src/lib/components/records/record-page.svelte",
       "source": "src/lib/components/records/record-page.svelte",
-      "sha256": "e5599b1f7c6c201854f5307a4dd2fc302d3fb62e4b9984f495177f879bd4f50c"
+      "sha256": "85bdc2f20aa36f8f331d6852196b604a7b694a6aa16817f6b78b9db5dd37a3f1"
     },
     {
       "path": "official/ui/core/src/lib/components/records/record-timeline.svelte",
       "source": "src/lib/components/records/record-timeline.svelte",
-      "sha256": "8404318f3c29165bf90b95f9e78e11a78a2947af074661fc5736195e8a5f8f48"
+      "sha256": "114324ff4316760b5d1ea60de114c5d5f053d3521a81b32e7bfb7ef33fe7d864"
     },
     {
       "path": "official/ui/core/src/lib/components/records/records-board.svelte",
       "source": "src/lib/components/records/records-board.svelte",
-      "sha256": "7e6b45b77f942bc65845bb16cd17e46b4adb3d19b509ea239869b64886004c68"
+      "sha256": "7c258680609b40c240c173b396af404eb92813c085f8ffd2c98a1e81bc7689ed"
     },
     {
       "path": "official/ui/core/src/lib/components/records/records-table.svelte",
       "source": "src/lib/components/records/records-table.svelte",
-      "sha256": "4548257d73853c082c9919090cd06cba59fe1cd45521637d9ec735f972d08301"
+      "sha256": "0f5bfae1f3f6a7b14cfc4831ade799462385e8559e834017d8c7697eed78e0bd"
     },
     {
       "path": "official/ui/core/src/lib/components/records/records-toolbar.svelte",
       "source": "src/lib/components/records/records-toolbar.svelte",
-      "sha256": "d857902ee48e56a55d4421809edeaf8b30d300c9e39a5ebd2f70cb7e73601a2c"
+      "sha256": "a9171e83abafbf3d866bb606a209435aae962f321426662ed2ffa2ce1b751f37"
     },
     {
       "path": "official/ui/core/src/lib/components/records/related-records.svelte",
       "source": "src/lib/components/records/related-records.svelte",
-      "sha256": "8342b774cc09781585895d5b7f092fa389373de5aa0633c749049964834e414a"
+      "sha256": "3e5c1d8774f44d39127cfd0937ba8118f3a6b7fd1048a5678cbf060cae63c638"
     },
     {
       "path": "official/ui/core/src/lib/components/records/styles.ts",
@@ -291,6 +291,11 @@
       "path": "official/ui/core/src/lib/components/records/view.ts",
       "source": "src/lib/components/records/view.ts",
       "sha256": "d0ee70bb1d6ccf9e92b9202689c99fb97f1082b0eeb72a28e0dce346e36e1ee9"
+    },
+    {
+      "path": "official/ui/core/src/lib/components/ui/alert-dialog/alert-dialog-action.svelte",
+      "source": "src/lib/components/ui/alert-dialog/alert-dialog-action.svelte",
+      "sha256": "4ff77f0d079e0ad3058357a8e07c8b012b2d4a6317f3d351f121efbddf15c9a2"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/alert-dialog/alert-dialog-cancel.svelte",
@@ -331,6 +336,11 @@
       "path": "official/ui/core/src/lib/components/ui/alert-dialog/alert-dialog-title.svelte",
       "source": "src/lib/components/ui/alert-dialog/alert-dialog-title.svelte",
       "sha256": "ee0027a5d2e66fc13460f4d92518acbee03511c11e7a01d9416b71093061d304"
+    },
+    {
+      "path": "official/ui/core/src/lib/components/ui/alert-dialog/alert-dialog-trigger.svelte",
+      "source": "src/lib/components/ui/alert-dialog/alert-dialog-trigger.svelte",
+      "sha256": "ee339e1f728b3f9a77a82a99071c675816c0eca7eadaa24b72195d25ee6fb6c6"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/alert-dialog/alert-dialog.svelte",
@@ -375,7 +385,7 @@
     {
       "path": "official/ui/core/src/lib/components/ui/badge/badge-variants.ts",
       "source": "src/lib/components/ui/badge/badge-variants.ts",
-      "sha256": "41692772fdb6524cfe28630d11bb23765deb0821420c43888f9ed44aa7fcbc3e"
+      "sha256": "eb974da5827ff2428bb7b9d1cb517dd2bf35b031a1a016acdb2c7a4afe1e982e"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/badge/badge.svelte",
@@ -415,7 +425,7 @@
     {
       "path": "official/ui/core/src/lib/components/ui/button/button-variants.ts",
       "source": "src/lib/components/ui/button/button-variants.ts",
-      "sha256": "da5e02b52389f94fefad387578607d7d27d9b61ce6bd93d08e1f061a3cf1da9a"
+      "sha256": "6d19b35b6240acfe01577c16fcdf4532c81aa75b6341f592e7e88ebce1d5f7df"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/button/button.svelte",
@@ -840,7 +850,7 @@
     {
       "path": "official/ui/core/src/lib/components/ui/item/item.svelte",
       "source": "src/lib/components/ui/item/item.svelte",
-      "sha256": "466104fc559e8dd1671b839bea912bf75b789378314830cbd6539b3c43dcd129"
+      "sha256": "da6958c5e1409370dee7106885de15a24fbe6780fad8065c10ad1392cd06bc99"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/kbd/index.ts",
@@ -911,6 +921,21 @@
       "path": "official/ui/core/src/lib/components/ui/popover/popover.svelte",
       "source": "src/lib/components/ui/popover/popover.svelte",
       "sha256": "88a72d59179a2180e41595c30e6fbc12116a752c28e187aa7d0d48f59a9cf6fe"
+    },
+    {
+      "path": "official/ui/core/src/lib/components/ui/radio-group/index.ts",
+      "source": "src/lib/components/ui/radio-group/index.ts",
+      "sha256": "362d6e9a225a65e43e6f223a3a4b9aea4a3c3e6fe7f5d66464ee4df3e8df18f5"
+    },
+    {
+      "path": "official/ui/core/src/lib/components/ui/radio-group/radio-group-item.svelte",
+      "source": "src/lib/components/ui/radio-group/radio-group-item.svelte",
+      "sha256": "f41532adb99439bbf50b341e29501547b254125b9a8adbddafa945d326f9583f"
+    },
+    {
+      "path": "official/ui/core/src/lib/components/ui/radio-group/radio-group.svelte",
+      "source": "src/lib/components/ui/radio-group/radio-group.svelte",
+      "sha256": "d6cebb7ec4ad6f871d48b14b5db7e3997c45433fa091e9f6d700841fcbb43256"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/search-field/index.ts",
@@ -1000,7 +1025,7 @@
     {
       "path": "official/ui/core/src/lib/components/ui/spinner/spinner.svelte",
       "source": "src/lib/components/ui/spinner/spinner.svelte",
-      "sha256": "f885f511a6a2ccdd9df2205a97fe4d2aa6a452378b5be87ca8a45b5b2e0ea664"
+      "sha256": "e7f16ce77401a74083c5e9746f1813100c4141c0dece85755656bde325ac81c8"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/switch/index.ts",
@@ -1065,7 +1090,7 @@
     {
       "path": "official/ui/core/src/lib/components/ui/typography/text.svelte",
       "source": "src/lib/components/ui/typography/text.svelte",
-      "sha256": "9879aa6ea07a281091a89fad3f23b5661dcb2729a23c1b9fb0b28fc3ba714e8c"
+      "sha256": "305bea5e9ca7e2c36d20161cf89e157f3f103aa9eb0529901adc593e7b0d43e3"
     },
     {
       "path": "official/ui/core/src/lib/components/user-avatar.svelte",
@@ -1110,12 +1135,12 @@
     {
       "path": "official/ui/core/src/lib/coworkers/org-chart-tree.svelte",
       "source": "src/lib/coworkers/org-chart-tree.svelte",
-      "sha256": "3276056fe75bfc27b7181885a4d4b229f8bda2c688a70122e8b66fbd2f5a19ae"
+      "sha256": "b80827394f45dfd955a9a37727c13182c82a6bbbf4d3b25bee5c9671de648a71"
     },
     {
       "path": "official/ui/core/src/lib/coworkers/org-diagram.svelte",
       "source": "src/lib/coworkers/org-diagram.svelte",
-      "sha256": "f467de5ba7e0ac2c8fe1b2e8bd79f32177c115b28dedcc0bfde453b081621452"
+      "sha256": "9ccfd6c759827c50b9d0185f51106f14158e571364b63402a3fee1a055f431f3"
     },
     {
       "path": "official/ui/core/src/lib/coworkers/org-tree.ts",
@@ -1180,7 +1205,7 @@
     {
       "path": "official/ui/core/src/lib/messages/presence-dot.svelte",
       "source": "src/lib/messages/presence-dot.svelte",
-      "sha256": "8576578fc0e8672afa9201e14ffc8ad684167a560bc794dac4203fc559d632dc"
+      "sha256": "be3419116015487797e735d6080187b672f4977e5a59bc6395208f74d465b2ba"
     },
     {
       "path": "official/ui/core/src/lib/messages/presence.ts",
@@ -1290,7 +1315,7 @@
     {
       "path": "official/ui/core/src/lib/presence/presence-stack.svelte",
       "source": "src/lib/presence/presence-stack.svelte",
-      "sha256": "2284880ce3432b0350bd6cb1a814e9d45c11794dad064544aba53c644c1b7e45"
+      "sha256": "3c718f6465db3e876bf4a879d9fc65c96857356893bf3f49dc5469617b35b25d"
     },
     {
       "path": "official/ui/core/src/lib/presence/stack-width.ts",
@@ -1330,7 +1355,7 @@
     {
       "path": "official/ui/core/src/lib/pwa/notifications-banner.svelte",
       "source": "src/lib/pwa/notifications-banner.svelte",
-      "sha256": "b704f8824960d2ea0d3f269d5e902b8f8efbff4be8d1ba50502365af848d0a4f"
+      "sha256": "cb2e2558ea0899aa7bce0d12b14af1cc77c14578e8dbe96f1d896b820b5b48a4"
     },
     {
       "path": "official/ui/core/src/lib/pwa/push-prompt.ts",
@@ -1445,7 +1470,7 @@
     {
       "path": "official/ui/core/src/lib/voice/voice-dictation.svelte",
       "source": "src/lib/voice/voice-dictation.svelte",
-      "sha256": "28fadf6a3155feaadd464cd3473ec8ec8d31a0d6522e80add566c0e33fa3833b"
+      "sha256": "ef9663e01ae8378a288e317931bb71561495fe97176f7f7bc235c6806fed8d60"
     },
     {
       "path": "official/ui/core/src/lib/voice/voice-failure-message.ts",
@@ -1786,6 +1811,7 @@
         "ui_copy_agent_hint",
         "ui_copy_agent_hint_copied",
         "ui_copy_agent_textarea_label",
+        "ui_loading",
         "ui_reload",
         "voice_cancel_transcription",
         "voice_chosen_microphone_unavailable",
@@ -1820,7 +1846,7 @@
       "files": [
         {
           "path": "official/ui/core/src/lib/paraglide/messages/_index.js",
-          "sha256": "98418947329ed07edecb7a3cce0562d6cd58ec097c7db6b7f9c1f15c62576643"
+          "sha256": "cae862ba5b75984a6f6b9822aef60fd9ba9570765ae63a4756ea74e424c73f65"
         },
         {
           "path": "official/ui/core/src/lib/paraglide/messages/ai_usage_billing_line.js",
@@ -3117,6 +3143,10 @@
         {
           "path": "official/ui/core/src/lib/paraglide/messages/ui_copy_agent_textarea_label.js",
           "sha256": "5b7f216486beed3294142952207c936e19507a30afbc83076cbaae726bd7af19"
+        },
+        {
+          "path": "official/ui/core/src/lib/paraglide/messages/ui_loading.js",
+          "sha256": "95478830eae3f24d3c21e9c1bf351b33547eea840b024990f0098c830df3b6d4"
         },
         {
           "path": "official/ui/core/src/lib/paraglide/messages/ui_reload.js",

@@ -36,9 +36,12 @@
 		child,
 		variant,
 		size,
+		href,
 		...restProps
 	}: WithElementRef<HTMLAttributes<HTMLDivElement>> & {
 		child?: Snippet<[{ props: Record<string, unknown> }]>;
+		/** A link row: the Item renders as the <a> itself (no `child` snippet needed). */
+		href?: string;
 		variant?: ItemVariant;
 		size?: ItemSize;
 	} = $props();
@@ -54,6 +57,11 @@
 
 {#if child}
 	{@render child({ props: mergedProps })}
+{:else if href}
+	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass a resolved href -->
+	<a {href} {...mergedProps}>
+		{@render mergedProps.children?.()}
+	</a>
 {:else}
 	<div bind:this={ref} {...mergedProps}>
 		{@render mergedProps.children?.()}

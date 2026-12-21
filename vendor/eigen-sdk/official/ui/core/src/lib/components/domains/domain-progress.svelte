@@ -80,7 +80,7 @@
 </script>
 
 <div class="w-full text-left" data-testid="domain-progress">
-  <p class="text-base"><span class="font-medium">{name}</span></p>
+  <p class="type-body"><span class="font-medium">{name}</span></p>
   {#if domain?.state === 'failed'}
     <ErrorNotice
       class="mt-4 leading-relaxed"

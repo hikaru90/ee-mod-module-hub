@@ -11,6 +11,11 @@
    * current item's heavier font never shifts its neighbours. Before the first measure (server render, hydration)
    * the current item paints its own pill, so nothing flashes empty. `trailing` renders inside the track after the
    * items (e.g. a person select); while no item is current the pill hides.
+   *
+   * Semantics by `role`: `nav` (links, aria-current), `group` (toggle buttons, aria-pressed), `tablist` (tabs,
+   * aria-selected) and `radiogroup` (radios, aria-checked); the last two move with the arrow keys. An item can
+   * carry a `count` (mono, after the label; `countTone` destructive/primary) and be `disabled`. `fill` stretches
+   * the track to its container's width, the items sharing it equally.
    */
   type Item = {
     id: T
@@ -20,6 +25,10 @@
     title?: string
     /** Runs on a link click before navigation (e.g. remember a choice in a cookie). */
     onclick?: () => void
+    /** A number after the label (open tasks, unread), in the kit's mono. */
+    count?: number | string
+    countTone?: 'default' | 'destructive' | 'primary'
+    disabled?: boolean
   }
   let {
     tabs,
@@ -31,6 +40,7 @@
     name,
     role = 'nav',
     resolved = false,
+    fill = false,
     trailing,
     class: className = '',
   }: {
@@ -43,10 +53,12 @@
     onselect?: (id: T) => void
     /** Submit items: the form field name; each item submits its id as the value. */
     name?: string
-    /** `nav` for page navigation (links), `group` for in-page switches (buttons). */
-    role?: 'nav' | 'group'
+    /** `nav` page navigation (links), `group` toggles, `tablist` tabs over a panel, `radiogroup` one of N. */
+    role?: 'nav' | 'group' | 'tablist' | 'radiogroup'
     /** The hrefs are already resolved (built with resolve() or a bare `?query`), so they are used as given. */
     resolved?: boolean
+    /** Full width, the items sharing it equally (a segmented control over a panel). */
+    fill?: boolean
     trailing?: Snippet
     class?: string
   } = $props()
@@ -74,12 +86,29 @@
   // (--control-h-xs, 24px) — the same heights as the buttons beside it.
   const itemSize = 'h-(--control-h-xs) px-3 text-xs gap-1.5'
   const iconSize = 'size-(--icon-xs)'
+  const COUNT_TONE = { default: '', destructive: 'text-destructive', primary: 'text-primary' } as const
+
+  /** Tabs and radios move with the arrow keys (the next enabled item is picked and focused). */
+  function onkeydown(e: KeyboardEvent) {
+    if (role !== 'tablist' && role !== 'radiogroup') return
+    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
+    if (!step) return
+    const enabled = tabs.filter((t) => !t.disabled)
+    const at = enabled.findIndex((t) => t.id === current)
+    const next = enabled[(at + step + enabled.length) % enabled.length]
+    if (!next) return
+    e.preventDefault()
+    onselect?.(next.id)
+    const track = e.currentTarget as HTMLElement
+    requestAnimationFrame(() => track.querySelector<HTMLElement>('[data-pill-on]')?.focus())
+  }
 </script>
 
 {#snippet body(tab: Item)}
   {#if tab.icon}<tab.icon class={iconSize} aria-hidden="true" />{/if}
   <!-- The ::after twin (medium weight, zero height, invisible) fixes the width for both weights; text stays single. -->
   <span class="pill-tabs-label" data-label={tab.label}>{tab.label}</span>
+  {#if tab.count !== undefined}<span class="type-mono {COUNT_TONE[tab.countTone ?? 'default']}">{tab.count}</span>{/if}
 {/snippet}
 
 {#snippet items()}
@@ -94,7 +123,7 @@
   {/if}
   {#each tabs as tab (tab.id)}
     {@const on = current === tab.id}
-    {@const cls = `relative inline-flex shrink-0 items-center rounded-full whitespace-nowrap transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring ${itemSize} ${
+    {@const cls = `relative flex shrink-0 items-center justify-center rounded-full disabled:pointer-events-none disabled:opacity-50 ${fill ? 'flex-1' : ''} whitespace-nowrap transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring ${itemSize} ${
       on ? 'font-medium text-foreground' : 'text-muted-foreground hover:text-foreground'
     } ${on && !pill ? 'pill-tabs-pill' : ''}`}
     {#if tab.href !== undefined}
@@ -112,7 +141,12 @@
         type={name ? 'submit' : 'button'}
         {name}
         value={name ? (tab.id ?? '') : undefined}
-        aria-pressed={on}
+        role={role === 'tablist' ? 'tab' : role === 'radiogroup' ? 'radio' : undefined}
+        aria-pressed={role === 'group' || role === 'nav' ? on : undefined}
+        aria-selected={role === 'tablist' ? on : undefined}
+        aria-checked={role === 'radiogroup' ? on : undefined}
+        tabindex={(role === 'tablist' || role === 'radiogroup') && !on ? -1 : undefined}
+        disabled={tab.disabled}
         data-pill-on={on ? '' : undefined}
         data-testid={tabTestId(tab.id)}
         title={tab.title}
@@ -134,9 +168,13 @@
     {@render items()}
   </nav>
 {:else}
+  <!-- svelte-ignore a11y_interactive_supports_focus -->
   <div
-    class="relative flex h-(--control-h) w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-muted p-1 {className}"
-    role="group"
+    class="relative flex h-(--control-h) max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-muted p-1 {fill
+      ? 'w-full'
+      : 'w-fit'} {className}"
+    {role}
+    {onkeydown}
     aria-label={label}
     data-testid={testId}
     {@attach measure}

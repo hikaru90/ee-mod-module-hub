@@ -31,7 +31,7 @@ export const KIT_RULES: Record<KitRule, string> = {
 }
 
 const KIT_TAGS = /^(Button|Badge|PillTabs|UserAvatar|Avatar\.Root|Avatar|Item\.Root|Item)$/
-const OVERRIDE = /^(?:[a-z0-9-]+:)*(h-(?!auto\b|full\b|fit\b)\S+|min-h-\S+|size-\S+|p[xytbse]?-\S+|text-(xs|sm|base|lg|xl|[2-9]xl|\[[^\]]*\])|leading-\S+)$/
+const OVERRIDE = /^(?:[a-z0-9-]+:)*(h-(?!auto\b|full\b|fit\b)\S+|min-h-\S+|size-\S+|p[xytbserl]?-\S+|text-(xs|sm|base|lg|xl|[2-9]xl|\[[^\]]*\])|leading-\S+)$/
 const OFF_SCALE = /^(?:[a-z0-9-]+:)*(text-\[(?:\d|\.)[^\]]*\]|text-(base|lg|xl|[2-9]xl))$/
 const NOT_FLEX = /^(?:[a-z0-9-]+:)*(inline-grid|place-items-center|place-content-center|inline-block)$/
 const ICON_OK = /^(?:[a-z0-9-]+:)*size-(3|4|5|\(--icon(-xs|-lg)?\))$/
@@ -92,7 +92,10 @@ export function kitHits(file: string, src: string): KitHit[] {
       const bad = cls.filter((c) => /^(?:[a-z0-9-]+:)*(size-|h-|w-)/.test(c) && !ICON_OK.test(c))
       if (bad.length) hit(m.index, 'icon-size', tag, bad.join(' '))
     } else if (name === 'button' || name === 'a') {
-      if (cls.some((c) => BOX.test(c)) && cls.some((c) => ROUND.test(c)) && cls.some((c) => LOOK.test(c) || /hover:bg-/.test(c)))
+      // A canvas item drawn at a computed position (a calendar event block, a marker: `absolute` + an inline
+      // position style) is not a control in the flow; the kit has no part for it and needs none.
+      const onCanvas = cls.includes('absolute') && /\sstyle=/.test(tag)
+      if (!onCanvas && cls.some((c) => BOX.test(c)) && cls.some((c) => ROUND.test(c)) && cls.some((c) => LOOK.test(c) || /hover:bg-/.test(c)))
         hit(m.index, 'hand-built-control', tag)
     }
     const off = cls.filter((c) => OFF_SCALE.test(c))

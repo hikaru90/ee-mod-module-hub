@@ -34,7 +34,7 @@
 {#if attribute.type === 'checkbox'}
   <span
     class={[
-      'inline-grid size-4 place-items-center rounded-sm border',
+      'inline-flex size-4 items-center justify-center rounded-sm border',
       value === true ? 'border-primary bg-primary text-primary-foreground' : 'border-input',
     ]}
     role="img"
@@ -68,7 +68,7 @@
   <span class={chips}>
     {#each refs as ref (ref.id)}
       <span class="inline-flex min-w-0 shrink-0 items-center gap-1.5 text-sm" data-ref={ref.id}>
-        <UserAvatar name={ref.title} image={ref.image ?? null} size="xs" round testid="record-member-avatar" />
+        <UserAvatar name={ref.title} image={ref.image ?? null} size="sm" round testid="record-member-avatar" />
         <span class="truncate">{ref.title}</span>
       </span>
     {/each}
@@ -80,7 +80,7 @@
         class="inline-flex min-w-0 shrink-0 items-center gap-1.5 rounded-md border border-border bg-background/60 py-px pr-2 pl-0.5 text-xs leading-5"
         data-ref={ref.id}
       >
-        <UserAvatar name={ref.title} image={ref.image ?? null} size="xs" testid="record-ref-avatar" />
+        <UserAvatar name={ref.title} image={ref.image ?? null} size="sm" testid="record-ref-avatar" />
         <span class="truncate">{ref.title}</span>
       </span>
     {/each}

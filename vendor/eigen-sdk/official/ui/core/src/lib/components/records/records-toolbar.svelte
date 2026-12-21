@@ -203,7 +203,7 @@
           data-testid="records-view-tab"
           data-id={v.id}
         >
-          {#if v.kind === 'board'}<Kanban class="size-3.5" aria-hidden="true" />{:else}<Table2 class="size-3.5" aria-hidden="true" />{/if}
+          {#if v.kind === 'board'}<Kanban class="size-3" aria-hidden="true" />{:else}<Table2 class="size-3" aria-hidden="true" />{/if}
           {v.name}
           {#if v.shared}<Users class="size-3 opacity-70" aria-label={m.records_shared()} />{/if}
         </Button>
@@ -227,7 +227,7 @@
         onclick={() => setKind('table')}
         data-testid="records-kind-table"
       >
-        <Table2 class="size-3.5" aria-hidden="true" />{m.records_view_table()}
+        <Table2 class="size-3" aria-hidden="true" />{m.records_view_table()}
       </Button>
       <Button
         variant={view.kind === 'board' ? 'secondary' : 'ghost'}
@@ -238,14 +238,14 @@
         onclick={() => setKind('board')}
         data-testid="records-kind-board"
       >
-        <Kanban class="size-3.5" aria-hidden="true" />{m.records_view_board()}
+        <Kanban class="size-3" aria-hidden="true" />{m.records_view_board()}
       </Button>
     </div>
 
     <!-- Filter -->
     <Popover.Root bind:open={filterOpen}>
       <Popover.Trigger class={TOOL_BUTTON} data-testid="records-filter-button">
-        <ListFilter class="size-3.5" aria-hidden="true" />{m.records_filter()}
+        <ListFilter class="size-3" aria-hidden="true" />{m.records_filter()}
         {#if activeFilters}<span class="rounded-full bg-muted px-1.5 tabular-nums">{activeFilters}</span>{/if}
         <kbd class="hidden rounded border border-border px-1 font-mono text-xs text-muted-foreground sm:inline">/</kbd>
       </Popover.Trigger>
@@ -285,7 +285,7 @@
                   aria-label={m.records_remove_filter({ attribute: attribute.title })}
                   data-testid="records-filter-remove"
                 >
-                  <X class="size-3.5" aria-hidden="true" />
+                  <X class="size-3" aria-hidden="true" />
                 </Button>
               </li>
             {/each}
@@ -320,7 +320,7 @@
     <!-- Sort -->
     <Popover.Root bind:open={sortOpen}>
       <Popover.Trigger class={TOOL_BUTTON} data-testid="records-sort-button">
-        <ArrowDownUp class="size-3.5" aria-hidden="true" />{m.records_sort()}
+        <ArrowDownUp class="size-3" aria-hidden="true" />{m.records_sort()}
         {#if view.sorts.length}<span class="rounded-full bg-muted px-1.5 tabular-nums">{view.sorts.length}</span>{/if}
       </Popover.Trigger>
       <Popover.Content align="start" class="w-96 max-w-[calc(100vw-2rem)] gap-2 p-2" data-testid="records-sort-popover">
@@ -355,7 +355,7 @@
                   onclick={() => change({ sorts: view.sorts.filter((_, j) => j !== i) })}
                   aria-label={m.records_remove_sort()}
                 >
-                  <X class="size-3.5" aria-hidden="true" />
+                  <X class="size-3" aria-hidden="true" />
                 </Button>
               </li>
             {/each}
@@ -364,7 +364,7 @@
           <p class="px-1 text-xs text-muted-foreground">{m.records_no_sorts()}</p>
         {/if}
         <Button variant="ghost" size="xs" class="self-start text-muted-foreground" onclick={addSort} data-testid="records-sort-add">
-          <Plus class="size-3.5" aria-hidden="true" />{m.records_add_sort()}
+          <Plus class="size-3" aria-hidden="true" />{m.records_add_sort()}
         </Button>
       </Popover.Content>
     </Popover.Root>
@@ -372,7 +372,7 @@
     <!-- Fields -->
     <Popover.Root bind:open={fieldsOpen}>
       <Popover.Trigger class={TOOL_BUTTON} data-testid="records-fields-button">
-        <Columns3 class="size-3.5" aria-hidden="true" />{view.kind === 'board' ? m.records_card_fields() : m.records_fields()}
+        <Columns3 class="size-3" aria-hidden="true" />{view.kind === 'board' ? m.records_card_fields() : m.records_fields()}
       </Popover.Trigger>
       <Popover.Content align="start" class="w-72 gap-2 p-2" data-testid="records-fields-popover">
         {#if view.kind === 'board'}

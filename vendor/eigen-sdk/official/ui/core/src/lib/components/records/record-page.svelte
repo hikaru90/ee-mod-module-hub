@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Heading, Text } from '../ui/typography'
   import { RECORD_TABS, type RecordTab } from './types'
   import type { Snippet } from 'svelte'
   import { Button } from '../ui/button'
@@ -93,11 +94,11 @@
   <header class="flex flex-wrap items-center gap-x-4 gap-y-3">
     <UserAvatar name={record.title} image={record.image ?? null} size="lg" testid="record-page-avatar" />
     <div class="flex min-w-0 flex-1 flex-col">
-      {#if objectLabel}<span class="text-xs text-muted-foreground">{objectLabel}</span>{/if}
-      <svelte:element this={heading} class="truncate text-xl font-medium tracking-[-0.02em] text-foreground" data-testid="record-page-title"
+      {#if objectLabel}<Text size="small" tone="muted">{objectLabel}</Text>{/if}
+      <svelte:element this={heading} class="type-title truncate text-foreground" data-testid="record-page-title"
         >{record.title}</svelte:element
       >
-      {#if record.subtitle}<span class="truncate text-sm text-muted-foreground">{record.subtitle}</span>{/if}
+      {#if record.subtitle}<Text tone="muted" truncate>{record.subtitle}</Text>{/if}
     </div>
     {#if actions}<div class="flex flex-wrap items-center gap-2" data-testid="record-page-actions">{@render actions()}</div>{/if}
   </header>
@@ -137,7 +138,7 @@
     </section>
 
     <aside class="flex w-full shrink-0 flex-col gap-2 @3xl:w-[22rem]" aria-labelledby="{uid}-details" data-testid="record-page-details">
-      <h3 id="{uid}-details" class="text-xs font-medium text-muted-foreground">{m.records_details()}</h3>
+      <Heading level={3} id="{uid}-details" class="text-muted-foreground">{m.records_details()}</Heading>
       <div class="rounded-lg border border-border bg-card px-2 py-1.5">
         <RecordFields
           {record}

@@ -73,7 +73,7 @@
   data-testid={testid}
   data-status={presence.status}
   data-glyph={glyph}
-  class={['inline-grid shrink-0 place-items-center rounded-full', FILL[presence.status], className]}
+  class={['inline-flex shrink-0 items-center justify-center rounded-full', FILL[presence.status], className]}
   style={look}
 >
   {#if glyph !== 'none' && glyph !== 'ring'}

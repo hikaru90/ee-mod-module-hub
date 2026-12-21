@@ -5,6 +5,7 @@
   import Loader from '@lucide/svelte/icons/loader'
   import { onMount } from 'svelte'
   import UserAvatar from '../../user-avatar.svelte'
+  import { Button } from '../../ui/button'
   import { m } from '../../../paraglide/messages.js'
   import { TONE } from '../format'
 
@@ -144,7 +145,7 @@
       data-testid="records-picker-search"
     />
     </div>
-    {#if busy}<Loader class="size-3.5 animate-spin text-muted-foreground" aria-label={m.records_loading()} />{/if}
+    {#if busy}<Loader class="size-3 animate-spin text-muted-foreground" aria-label={m.records_loading()} />{/if}
   </div>
   <ul id={listId} class="max-h-64 overflow-y-auto py-1" role="listbox" aria-label={label} aria-multiselectable={multiple}>
     {#each shown as option, i (option.id)}
@@ -167,10 +168,10 @@
         {#if option.color}
           <span class="size-2 shrink-0 rounded-full" style:background-color={TONE[option.color]} aria-hidden="true"></span>
         {:else if avatars}
-          <UserAvatar name={option.title} image={option.image ?? null} size="xs" round={avatars === 'round'} testid="records-picker-avatar" />
+          <UserAvatar name={option.title} image={option.image ?? null} size="sm" round={avatars === 'round'} testid="records-picker-avatar" />
         {/if}
         <span class="min-w-0 flex-1 truncate">{option.title}</span>
-        {#if isPicked(option.id)}<Check class="size-3.5 shrink-0" aria-hidden="true" />{/if}
+        {#if isPicked(option.id)}<Check class="size-3 shrink-0" aria-hidden="true" />{/if}
       </li>
     {:else}
       {#if !busy}
@@ -180,11 +181,12 @@
   </ul>
   {#if picked.length > 0}
     <div class="border-t border-border p-1">
-      <button
+      <Button
         type="button"
-        class="w-full rounded-md px-2 py-1.5 text-left text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+        variant="ghost"
+        class="w-full justify-start text-muted-foreground"
         onclick={clear}
-        data-testid="records-picker-clear">{m.records_clear()}</button
+        data-testid="records-picker-clear">{m.records_clear()}</Button
       >
     </div>
   {/if}

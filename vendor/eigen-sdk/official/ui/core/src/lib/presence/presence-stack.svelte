@@ -86,7 +86,7 @@
               <UserAvatar
                 name={p.name}
                 image={p.image}
-                size="xs"
+                size="sm"
                 round
                 presence={told(p) ? p.presence : null}
                 {now}
@@ -116,7 +116,7 @@
           <ul class="mt-1.5 flex flex-col gap-1.5">
             {#each people as p (p.userId)}
               <li class="flex min-w-0 items-center gap-2 text-sm">
-                <UserAvatar name={p.name} image={p.image} size="xs" round testid="{testid}-list-picture" />
+                <UserAvatar name={p.name} image={p.image} size="sm" round testid="{testid}-list-picture" />
                 <span class="min-w-0">
                   <span class="block truncate font-medium">{p.name}</span>
                   {#if placeOf(p) || told(p)}

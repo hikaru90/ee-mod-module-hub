@@ -24,5 +24,5 @@
   title={copied ? m.email_copied() : label}
   data-testid={testid}
 >
-  {#if copied}<Check class="size-3.5" />{:else}<CopyIcon class="size-3.5" />{/if}
+  {#if copied}<Check />{:else}<CopyIcon />{/if}
 </Button>

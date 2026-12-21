@@ -19,6 +19,12 @@ export const buttonVariants = tv({
         // Same tints in both modes (/10, hover /20): the strongest tint text stays AA on (contrast.ts pairs).
         'surface-rim bg-destructive/10 hover:bg-destructive/20 focus-visible:ring-destructive text-destructive',
       link: 'text-primary underline-offset-4 hover:underline',
+      // On an always-dark surface (the call stage, owner 2026-12-21): white on a faint white fill; `aria-pressed`
+      // (a toggle that is on — mic off, camera off) turns it solid white. Hang up / leave is `destructive`.
+      // The one solid red: ending something live (hang up, leave the call). Everything else destructive is the tint.
+      danger: 'surface-rim bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive',
+      inverse:
+        'bg-white/10 text-white hover:bg-white/20 aria-pressed:bg-white aria-pressed:text-neutral-950 focus-visible:ring-white/60',
     },
     // Rounded, not pill (owner 2026-12-21): rounded-md (0.8 × --radius), the Input's corner.
     // Two sizes, app-wide (owner, 2026-12-20): every button is `default`; `xs` only where a

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import * as Item from '../ui/item'
   import Check from '@lucide/svelte/icons/check'
   import Sparkles from '@lucide/svelte/icons/sparkles'
   import X from '@lucide/svelte/icons/x'
@@ -77,19 +78,23 @@
         </dt>
         <dd class="min-w-0">
           {#if editable(attribute)}
-            <button
-              type="button"
-              class="flex min-h-8 w-full min-w-0 items-center rounded-md px-2 py-1 text-left text-sm hover:bg-muted focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
-              onclick={(e) => open(e, attribute)}
-              aria-label={m.records_edit_field({ attribute: attribute.title, value: valueText(attribute, value) || m.records_no_value() })}
-              data-testid="record-field-value"
-            >
-              {#if valueText(attribute, value) || attribute.type === 'checkbox'}
-                <span class="min-w-0 flex-1"><ValueDisplay {attribute} {value} wrap /></span>
-              {:else}
-                <span class="text-muted-foreground">{m.records_set_value()}</span>
-              {/if}
-            </button>
+            <Item.Root size="xs" class="min-w-0 flex-nowrap text-left">
+              {#snippet child({ props })}
+                <button
+                  {...props}
+                  type="button"
+                  onclick={(e) => open(e, attribute)}
+                  aria-label={m.records_edit_field({ attribute: attribute.title, value: valueText(attribute, value) || m.records_no_value() })}
+                  data-testid="record-field-value"
+                >
+                  {#if valueText(attribute, value) || attribute.type === 'checkbox'}
+                    <span class="min-w-0 flex-1"><ValueDisplay {attribute} {value} wrap /></span>
+                  {:else}
+                    <span class="text-muted-foreground">{m.records_set_value()}</span>
+                  {/if}
+                </button>
+              {/snippet}
+            </Item.Root>
           {:else}
             <div class="flex min-h-8 min-w-0 items-center px-2 py-1 text-sm" data-testid="record-field-value">
               {#if valueText(attribute, value) || attribute.type === 'checkbox'}
@@ -123,7 +128,7 @@
                   onclick={() => guard(() => accept(suggestion))}
                   data-testid="record-suggestion-accept"
                 >
-                  <Check class="size-3.5" aria-hidden="true" />{m.records_accept()}
+                  <Check class="size-3" aria-hidden="true" />{m.records_accept()}
                 </Button>
               {/if}
               {#if onDismissSuggestion}
@@ -136,7 +141,7 @@
                   aria-label={m.records_dismiss()}
                   data-testid="record-suggestion-dismiss"
                 >
-                  <X class="size-3.5" aria-hidden="true" />
+                  <X class="size-3" aria-hidden="true" />
                 </Button>
               {/if}
               </div>

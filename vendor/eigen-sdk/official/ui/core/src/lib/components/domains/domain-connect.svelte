@@ -93,7 +93,7 @@
     </form>
   {:else}
     <div class="flex flex-wrap items-center gap-3">
-      <p class="text-base font-medium" data-testid="connected-domain-name">{domain.name}</p>
+      <p class="type-label" data-testid="connected-domain-name">{domain.name}</p>
       <DnsStatus status={domain.status} />
     </div>
     <p class="mt-1 text-sm text-muted-foreground">

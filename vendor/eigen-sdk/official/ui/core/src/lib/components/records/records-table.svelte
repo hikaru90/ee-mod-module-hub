@@ -307,21 +307,21 @@
   <Popover.Content align="start" class="w-48 gap-0 p-1" data-testid="records-column-menu">
     {#if onSortsChange}
       <button type="button" class={MENU_ITEM} onclick={() => sortColumn(attribute.id, 'asc')} data-testid="records-sort-asc">
-        <ArrowUp class="size-3.5 text-muted-foreground" aria-hidden="true" />{m.records_sort_asc()}
+        <ArrowUp class="size-3 text-muted-foreground" aria-hidden="true" />{m.records_sort_asc()}
       </button>
       <button type="button" class={MENU_ITEM} onclick={() => sortColumn(attribute.id, 'desc')} data-testid="records-sort-desc">
-        <ArrowDown class="size-3.5 text-muted-foreground" aria-hidden="true" />{m.records_sort_desc()}
+        <ArrowDown class="size-3 text-muted-foreground" aria-hidden="true" />{m.records_sort_desc()}
       </button>
     {/if}
     {#if onFilterBy}
       <button type="button" class={MENU_ITEM} onclick={() => filterBy(attribute.id)} data-testid="records-filter-by">
-        <ListFilter class="size-3.5 text-muted-foreground" aria-hidden="true" />{m.records_filter_by()}
+        <ListFilter class="size-3 text-muted-foreground" aria-hidden="true" />{m.records_filter_by()}
       </button>
     {/if}
     {#if hideable && onColumnsChange}
       <div class="my-1 h-px bg-border" role="separator"></div>
       <button type="button" class={MENU_ITEM} onclick={() => hideColumn(attribute.id)} data-testid="records-hide-column">
-        <EyeOff class="size-3.5 text-muted-foreground" aria-hidden="true" />{m.records_hide_column()}
+        <EyeOff class="size-3 text-muted-foreground" aria-hidden="true" />{m.records_hide_column()}
       </button>
     {/if}
   </Popover.Content>
@@ -476,7 +476,7 @@
                   aria-label={m.records_select_row({ title: row.title })}
                   data-testid="records-select-row"
                 />
-                <UserAvatar name={row.title} image={row.image ?? null} size="xs" testid="records-row-avatar" />
+                <UserAvatar name={row.title} image={row.image ?? null} size="sm" testid="records-row-avatar" />
                 <button
                   type="button"
                   tabindex="-1"
@@ -568,7 +568,7 @@
           aria-label={m.records_clear_selection()}
           data-testid="records-clear-selection"
         >
-          <X class="size-3.5" aria-hidden="true" />
+          <X class="size-3" aria-hidden="true" />
         </Button>
       </div>
     </div>

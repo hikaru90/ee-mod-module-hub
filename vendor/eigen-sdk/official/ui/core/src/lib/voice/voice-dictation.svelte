@@ -254,7 +254,7 @@
       <button
         type="button"
         use:focusOnMount
-        class="grid {box} shrink-0 cursor-pointer place-items-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90"
+        class="flex {box} shrink-0 cursor-pointer items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90"
         aria-label={m.voice_done_transcribe()}
         title={m.voice_done_transcribe()}
         data-testid="{testid}-send"

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Heading } from '../components/ui/typography'
   import type { SubmitFunction } from '@sveltejs/kit'
   import { enhance } from '$app/forms'
   import { resolve } from '$app/paths'
@@ -78,11 +79,11 @@
   <li data-testid="org-seat" data-id={p.id} data-kind={p.kind} data-depth={depth}>
     <article class="rounded-lg border border-border bg-card p-3" aria-labelledby="seat-name-{p.id}">
       <div class="flex items-start gap-3">
-        <UserAvatar name={p.name} image={p.image ?? null} size="md" testid="org-seat-avatar" />
+        <UserAvatar name={p.name} image={p.image ?? null} testid="org-seat-avatar" />
         <div class="min-w-0 flex-1">
-          <h3
+          <Heading level={3}
             id="seat-name-{p.id}"
-            class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold"
+            class="flex-wrap gap-x-2 gap-y-1"
           >
             <a
               href={resolve('/(nucleus)/settings/org/[id]', { id: p.id })}
@@ -100,7 +101,7 @@
             {#if p.id === me.id}<span class="text-xs font-normal text-muted-foreground"
                 >{m.org_you()}</span
               >{/if}
-          </h3>
+          </Heading>
           <p class="text-sm text-muted-foreground" data-testid="org-seat-title">
             {p.title ?? m.org_no_title()}
           </p>
