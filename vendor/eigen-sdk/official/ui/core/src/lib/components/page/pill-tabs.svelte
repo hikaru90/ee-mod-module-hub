@@ -1,32 +1,3 @@
-<script lang="ts" module>
-  /**
-   * Where each track's pill last stood, for the track that replaces it (owner 2026-12-21: "I want it to use the
-   * sliding tab component" — a module page's tabs live inside its island, so every tab click mounts a fresh
-   * track; without this its pill would appear in place instead of sliding). Kept on globalThis because the core
-   * and each module bundle carry their own copy of this component. Keyed by the track's label and item ids. A
-   * track records its pill on every placement (`at` unset while it lives) and stamps `at` when it goes; a new
-   * track takes the position if the old one still lives (mounted before it left) or left within CARRY_MS.
-   */
-  type Carry = { x: number; w: number; at?: number }
-  const CARRY_MS = 3000
-  const carried: Map<string, Carry> = ((globalThis as { __eePillTabsCarry?: Map<string, Carry> }).__eePillTabsCarry ??=
-    new Map())
-
-  /**
-   * Between a track going and its replacement coming alive, `data-pill-carry` on <html> hides the current item's own
-   * pre-measure pill: a module page's server HTML can be on screen for a frame before it hydrates, and that pill
-   * would flash at the new item before the slide. A track coming alive (or CARRY_MS) lifts it.
-   */
-  let carryTimer: ReturnType<typeof setTimeout> | undefined
-  function holdSelfPills(on: boolean) {
-    clearTimeout(carryTimer)
-    const root = document.documentElement
-    if (!on) return root.removeAttribute('data-pill-carry')
-    root.setAttribute('data-pill-carry', '')
-    carryTimer = setTimeout(() => root.removeAttribute('data-pill-carry'), CARRY_MS)
-  }
-</script>
-
 <script lang="ts" generics="T extends string | null = string">
   /* eslint-disable svelte/no-navigation-without-resolve -- tab hrefs go through appHref(), which calls resolve() */
   import type { Component, Snippet } from 'svelte'
@@ -99,57 +70,23 @@
     class?: string
   } = $props()
 
-  const carryKey = $derived(`${label}|${tabs.map((t) => t.id).join(',')}`)
-  // Read once, as the track is created: the first paint already shows the pill where the replaced track had it
-  // (read later, the current item would paint its own pill for a frame first).
-  // svelte-ignore state_referenced_locally
-  const carriedIn: Carry | undefined = ((c) => (c && (c.at === undefined || Date.now() - c.at < CARRY_MS) ? c : undefined))(
-    carried.get(carryKey),
-  )
-  let pill = $state<{ x: number; w: number } | null>(carriedIn ? { x: carriedIn.x, w: carriedIn.w } : null)
+  let pill = $state<{ x: number; w: number } | null>(null)
   let animate = $state(false)
-  let carryPending = carriedIn !== undefined
 
   function measure(track: HTMLElement) {
-    // Reads `current` so the attachment re-places the pill when the item changes.
-    void current
-    const key = carryKey
     const place = () => {
       const active = track.querySelector<HTMLElement>('[data-pill-on]')
       pill = active ? { x: active.offsetLeft, w: active.offsetWidth } : null
-      if (pill) carried.set(key, { ...pill })
     }
-    // While a carried pill waits for its first frame, the observer's first call must not move it.
-    let holding = false
-    holdSelfPills(false)
-    if (carryPending) {
-      // A fresh track replacing one a navigation took away: the pill starts where the old one stood, then slides.
-      carryPending = false
-      holding = true
-      requestAnimationFrame(() => {
-        animate = true
-        requestAnimationFrame(() => {
-          holding = false
-          place()
-        })
-      })
-    } else {
-      place()
-      // Slide only from the second placement on; the first lands in place.
-      requestAnimationFrame(() => (animate = true))
-    }
-    const observer = new ResizeObserver(() => {
-      if (!holding) place()
-    })
+    // Reads `current` so the attachment re-places the pill when the item changes.
+    void current
+    place()
+    const observer = new ResizeObserver(place)
     observer.observe(track)
     for (const child of track.children) observer.observe(child)
-    return () => {
-      observer.disconnect()
-      if (pill) {
-        carried.set(key, { ...pill, at: Date.now() })
-        holdSelfPills(true)
-      }
-    }
+    // Slide only from the second placement on; the first lands in place.
+    requestAnimationFrame(() => (animate = true))
+    return () => observer.disconnect()
   }
 
   // One size (owner 2026-12-21, The kit): the track is a control (--control-h, 32px), its items xs controls
@@ -202,7 +139,6 @@
         href={resolved ? tab.href : appHref(tab.href)}
         aria-current={on ? 'page' : undefined}
         data-pill-on={on ? '' : undefined}
-        data-pill-self={on && !pill ? '' : undefined}
         data-testid={tabTestId(tab.id)}
         title={tab.title ?? (iconOnly ? tab.label : undefined)}
         onclick={tab.onclick}
@@ -220,7 +156,6 @@
         tabindex={(role === 'tablist' || role === 'radiogroup') && !on ? -1 : undefined}
         disabled={tab.disabled}
         data-pill-on={on ? '' : undefined}
-        data-pill-self={on && !pill ? '' : undefined}
         data-testid={tabTestId(tab.id)}
         title={tab.title ?? (iconOnly ? tab.label : undefined)}
         onclick={() => onselect?.(tab.id)}
@@ -262,10 +197,6 @@
     box-shadow:
       0 1px 3px rgb(0 0 0 / 0.12),
       0 0 0 0.5px rgb(0 0 0 / 0.06);
-  }
-  :global(:root[data-pill-carry]) .pill-tabs-pill[data-pill-self] {
-    background: transparent;
-    box-shadow: none;
   }
   .pill-tabs-label {
     display: inline-flex;
