@@ -58,7 +58,7 @@
               role="dialog"
               aria-label={label}
               data-testid={testid ? `${testid}-content` : undefined}
-              class="z-50 flex max-h-[min(32rem,var(--bits-popover-content-available-height))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-y-auto gap-2 rounded-xl bg-popover p-4 text-sm leading-relaxed text-muted-foreground shadow-md ring-1 ring-foreground/10 [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-2 [&_strong]:font-medium [&_strong]:text-foreground"
+              class="z-50 flex max-h-[min(32rem,var(--bits-popover-content-available-height))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-y-auto gap-2 rounded-xl glass p-4 text-sm leading-relaxed text-muted-foreground shadow-xl shadow-black/5 [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-2 [&_strong]:font-medium [&_strong]:text-foreground"
             >
               {@render children()}
             </div>

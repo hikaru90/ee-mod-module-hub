@@ -5,10 +5,10 @@
 
 	type ToggleVariants = VariantProps<typeof toggleVariants>;
 
-	interface ToggleGroupContext extends ToggleVariants {
+	type ToggleGroupContext = ToggleVariants & {
 		spacing?: number;
 		orientation?: "horizontal" | "vertical";
-	}
+	};
 
 	export function setToggleGroupCtx(props: ToggleGroupContext) {
 		setContext("toggleGroup", props);

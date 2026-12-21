@@ -46,6 +46,7 @@ export { EMPTY_REGISTRANT } from './core/src/lib/domains/registrant-defaults'
 export { default as PageFrame } from './core/src/lib/components/page/page-frame.svelte'
 export { default as SectionHeader } from './core/src/lib/components/page/section-header.svelte'
 export { Input } from './core/src/lib/components/ui/input'
+export { SearchField } from './core/src/lib/components/ui/search-field'
 export { Label } from './core/src/lib/components/ui/label'
 // ── appended (contacts on the SDK) ────────────────────────────────────────────────────────────
 export { Textarea } from './core/src/lib/components/ui/textarea'
@@ -322,8 +323,15 @@ export { default as PageTitle } from './core/src/lib/components/page/page-title.
 export * as Select from './core/src/lib/components/ui/select'
 export { Switch } from './core/src/lib/components/ui/switch'
 export * as Command from './core/src/lib/components/ui/command'
+/** Action menus (⋯ menus, row actions, width pickers). Glass surface built in — never hand-build an absolute dropdown (owner 2026-12-21). */
+export * as DropdownMenu from './core/src/lib/components/ui/dropdown-menu'
 export * as ToggleGroup from './core/src/lib/components/ui/toggle-group'
 export * as Field from './core/src/lib/components/ui/field'
 export * as ButtonGroup from './core/src/lib/components/ui/button-group'
 export { Badge } from './core/src/lib/components/ui/badge'
 export type { GuestSuggestion } from './core/src/lib/components/event-form/email-guest'
+// ── appended (remembered view settings, owner 2026-12-21) ───────────────────────────────────────
+/** A board's view, filter or sort kept per browser across visits (localStorage). */
+export { rememberedValue, oneOf, sortStateOf } from './core/src/lib/stores/remembered-view'
+/** The pill tab track with the sliding white pill (owner 2026-12-21: one tab style). */
+export { default as PillTabs } from './core/src/lib/components/page/pill-tabs.svelte'

@@ -67,8 +67,11 @@ export type ModuleSecrets = {
   sealer(moduleId: string): Promise<ModuleSecretSeal>
 }
 
-/** Why the host OAuth service refused (its OAuthError codes). */
-export type OAuthErrorCode = 'invalid' | 'forbidden' | 'not_found' | 'upstream' | 'not_configured' | 'unavailable'
+/**
+ * Why the host OAuth service refused (its OAuthError codes). `revoked` (core-api 1.13.0): the provider
+ * withdrew the stored grant; the person connects again (a state to offer, not a fault to report).
+ */
+export type OAuthErrorCode = 'invalid' | 'forbidden' | 'not_found' | 'upstream' | 'revoked' | 'not_configured' | 'unavailable'
 
 /**
  * The code of a host OAuth refusal, or null for any other error. The host's OAuthError is the core's

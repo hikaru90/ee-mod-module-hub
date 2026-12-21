@@ -12,6 +12,6 @@
 <CommandPrimitive.List
 	bind:ref
 	data-slot="command-list"
-	class={cn("no-scrollbar max-h-72 scroll-py-0 outline-none overflow-x-hidden overflow-y-auto", className)}
+	class={cn("no-scrollbar max-h-72 scroll-py-0 outline-hidden focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset overflow-x-hidden overflow-y-auto", className)}
 	{...restProps}
 />

@@ -2366,8 +2366,14 @@ export type CoreApiTools = {
           "at": string | null
           "callId": string
           "href": string
+          "people": Array<{
+            "guest": boolean
+            "name": string
+          }>
           "recap": string
+          "startedAt": string
           "title": string
+          "topic": string | null
         }>
         "upcoming": Array<{
           "at": string | null
@@ -9589,6 +9595,35 @@ export type CoreApiTools = {
       "capUsd": number | null
     }
   }
+  "settings.my_ai_calls": {
+    input: {
+      "limit"?: number
+      "outcome"?: "ok" | "error" | "cut_short"
+      "since"?: string
+      "task"?: string
+      "trace_id"?: string
+      "until"?: string
+    }
+    output: {
+      "calls": Array<{
+        "at": string
+        "attempt": number | null
+        "cachedTokens": number | null
+        "completionTokens": number | null
+        "costUsd": number
+        "durationMs": number | null
+        "error": string | null
+        "model": string | null
+        "name": string
+        "operation": string
+        "outcome": ("ok" | "error" | "cut_short") | null
+        "promptTokens": number | null
+        "task": string | null
+        "traceId": string | null
+        "userId": string
+      }>
+    }
+  }
   "settings.my_ai_usage": {
     input: {
       "breakdown"?: boolean
@@ -11665,6 +11700,7 @@ export const CORE_API_TOOL_NAMES: readonly CoreApiToolName[] = [
   "settings.logo_set",
   "settings.member_ai_cap_get",
   "settings.member_ai_cap_set",
+  "settings.my_ai_calls",
   "settings.my_ai_usage",
   "settings.oauth_app_clear",
   "settings.oauth_app_set",

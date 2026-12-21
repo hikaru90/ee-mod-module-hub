@@ -1,12 +1,12 @@
 import type { Action } from 'svelte/action'
-import { WheelSwipeTracker } from './side-swipe'
 import { type SwipeDirection, type SwipePoint, SwipeTracker } from './swipe'
 
 /**
- * `use:sideSwipe={{ onswipe }}`: sideways scrolling anywhere inside the element
- * (owner, 2026-11-23) — a horizontal flick of one finger on touch screens, a
- * horizontal trackpad scroll (or Shift+wheel) on desktop. SwipeTracker and
- * WheelSwipeTracker recognise them.
+ * `use:sideSwipe={{ onswipe }}`: a horizontal flick of one finger anywhere
+ * inside the element on touch screens (owner, 2026-11-23). SwipeTracker
+ * recognises it. Sideways trackpad / wheel scrolling no longer moves the
+ * sides (owner, 2026-12-21: inconsistent, jittery, and could stick in an end
+ * position that broke the layout) — it is left to the page and the browser.
  *
  * Touch goes through touch events, not pointer events: those keep coming while
  * the browser scrolls a nested container, so no `touch-action` is needed on
@@ -15,9 +15,7 @@ import { type SwipeDirection, type SwipePoint, SwipeTracker } from './swipe'
  * A gesture that belongs to something under it is left alone: a container that
  * can still scroll that way, or an element that takes its own touch gestures
  * (`touch-action: none` / `pan-x`, a range slider, an element with its own
- * `use:swipe` — marked `data-own-swipe`). Sideways wheel events the
- * element does take are prevented, so the browser's back/forward swipe does
- * not also fire.
+ * `use:swipe` — marked `data-own-swipe`).
  */
 export type SideSwipeParams = {
   onswipe: (direction: SwipeDirection) => void
@@ -28,12 +26,11 @@ export type SideSwipeParams = {
 /** Which ways something under `target` (up to `root`) would take a sideways gesture. */
 type Taken = Record<SwipeDirection, boolean>
 
-function takenUnder(target: EventTarget | null, root: HTMLElement, kind: 'touch' | 'wheel'): Taken {
+function takenUnder(target: EventTarget | null, root: HTMLElement): Taken {
   const taken: Taken = { left: false, right: false }
   for (let el = target instanceof Element ? target : null; el && el !== root; el = el.parentElement) {
     if (el instanceof HTMLInputElement && el.type === 'range') return { left: true, right: true }
-    // `use:swipe` takes touch flicks only; a trackpad scroll over it is still the shell's.
-    if (kind === 'touch' && el instanceof HTMLElement && 'ownSwipe' in el.dataset) return { left: true, right: true }
+    if (el instanceof HTMLElement && 'ownSwipe' in el.dataset) return { left: true, right: true }
     const style = getComputedStyle(el)
     if (style.touchAction === 'none' || style.touchAction.includes('pan-x')) return { left: true, right: true }
     const scrolls = (style.overflowX === 'auto' || style.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1
@@ -43,11 +40,6 @@ function takenUnder(target: EventTarget | null, root: HTMLElement, kind: 'touch'
     if (el.scrollLeft + el.clientWidth < el.scrollWidth - 1) taken.left = true
   }
   return taken
-}
-
-/** Wheel deltas in px, whatever unit the device reports them in. */
-function px(delta: number, mode: number): number {
-  return mode === WheelEvent.DOM_DELTA_LINE ? delta * 16 : mode === WheelEvent.DOM_DELTA_PAGE ? delta * 400 : delta
 }
 
 export const sideSwipe: Action<HTMLElement, SideSwipeParams> = (node, initial) => {
@@ -83,7 +75,7 @@ export const sideSwipe: Action<HTMLElement, SideSwipeParams> = (node, initial) =
       cancelTouchProgress()
       return
     }
-    touchTaken = takenUnder(e.target, node, 'touch')
+    touchTaken = takenUnder(e.target, node)
     touchId = t.identifier
     touchStartX = t.clientX
     touchProgressActive = false
@@ -132,80 +124,19 @@ export const sideSwipe: Action<HTMLElement, SideSwipeParams> = (node, initial) =
     }
   }
 
-  // Wheel / trackpad.
-  const wheels = new WheelSwipeTracker()
-  let wheelTaken: Taken = { left: false, right: false }
-  let wheelTimer: ReturnType<typeof setTimeout> | undefined
-  let wheelProgressActive = false
-  const clearWheelTimer = () => {
-    if (wheelTimer !== undefined) {
-      clearTimeout(wheelTimer)
-      wheelTimer = undefined
-    }
-  }
-  const cancelWheelProgress = () => {
-    clearWheelTimer()
-    if (!wheelProgressActive) return
-    wheelProgressActive = false
-    params.oncancel?.()
-  }
-  const wheel = (e: WheelEvent) => {
-    if (e.ctrlKey) return // pinch-zoom on a trackpad
-    if (wheels.startsGesture(e.timeStamp)) {
-      cancelWheelProgress()
-      wheelTaken = takenUnder(e.target, node, 'wheel')
-    }
-    const direction = wheels.wheel({ deltaX: px(e.deltaX, e.deltaMode), deltaY: px(e.deltaY, e.deltaMode), t: e.timeStamp })
-    const sideways = wheels.state === 'horizontal' || wheels.state === 'done'
-    if (!sideways) {
-      if (wheels.state === 'abandoned') cancelWheelProgress()
-      return
-    }
-    // Heading a way something under the pointer scrolls: that container's gesture, to its end.
-    const heading: SwipeDirection =
-      e.deltaX !== 0 ? (e.deltaX < 0 ? 'right' : 'left') : wheels.offset > 0 ? 'right' : 'left'
-    if (wheelTaken[heading]) {
-      if (wheels.state === 'horizontal') wheels.abandon()
-      cancelWheelProgress()
-      return
-    }
-    e.preventDefault()
-    if (direction) {
-      clearWheelTimer()
-      wheelProgressActive = false
-      params.onswipe(direction)
-      return
-    }
-    if (wheels.state === 'horizontal') {
-      wheelProgressActive = true
-      params.onprogress?.(wheels.offset)
-      clearWheelTimer()
-      wheelTimer = setTimeout(() => {
-        wheelTimer = undefined
-        if (!wheelProgressActive) return
-        wheelProgressActive = false
-        wheels.reset()
-        params.oncancel?.()
-      }, wheels.options.gap)
-    }
-  }
-
   node.addEventListener('touchstart', touchstart, { passive: true })
   node.addEventListener('touchmove', touchmove, { passive: true })
   node.addEventListener('touchend', touchend, { passive: true })
   node.addEventListener('touchcancel', touchcancel, { passive: true })
-  node.addEventListener('wheel', wheel, { passive: false })
   return {
     update(next) {
       params = next
     },
     destroy() {
-      clearWheelTimer()
       node.removeEventListener('touchstart', touchstart)
       node.removeEventListener('touchmove', touchmove)
       node.removeEventListener('touchend', touchend)
       node.removeEventListener('touchcancel', touchcancel)
-      node.removeEventListener('wheel', wheel)
     },
   }
 }

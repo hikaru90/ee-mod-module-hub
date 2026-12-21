@@ -2,13 +2,12 @@
 	import { tv, type VariantProps } from "tailwind-variants";
 
 	const inputGroupButtonVariants = tv({
-		base: "gap-2 text-xs flex items-center shadow-none",
+		// The Button's own two small sizes set the height (owner 2026-12-21: two button sizes, one height each).
+		base: "flex items-center shadow-none",
 		variants: {
 			size: {
-				xs: "h-6 gap-1 rounded-none px-1.5 [&>svg:not([class*='size-'])]:size-3.5",
-				sm: "gap-1",
-				"icon-xs": "size-6 rounded-none p-0 has-[>svg]:p-0",
-				"icon-sm": "size-7 p-0 has-[>svg]:p-0",
+				xs: "",
+				"icon-xs": "",
 			},
 		},
 		defaultVariants: {
@@ -41,6 +40,7 @@
 	bind:ref
 	{type}
 	data-size={size}
+	{size}
 	{variant}
 	class={cn(inputGroupButtonVariants({ size }), className)}
 	{...restProps}

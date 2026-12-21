@@ -25,7 +25,7 @@
 	data-slot="switch"
 	data-size={size}
 	class={cn(
-		"peer group/switch relative inline-flex shrink-0 flex-row items-center justify-start rounded-full p-0.5 outline-none transition-colors",
+		"peer group/switch relative inline-flex shrink-0 flex-row items-center justify-start rounded-full p-0.5 outline-hidden transition-colors",
 		"data-checked:bg-primary data-unchecked:bg-foreground/20",
 		"focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background group-has-[:focus-visible]/field-label:ring-0",
 		"aria-invalid:ring-2 aria-invalid:ring-destructive/40",

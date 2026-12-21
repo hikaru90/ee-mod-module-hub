@@ -42,6 +42,8 @@ export type PresencePerson = {
   place: string | null
   /** "Anna Müller · Q4 plan.xlsx", "Ben Ode · Drive", or the name alone. */
   label: string
+  /** An AI co-worker: shown where it works, but it has no pointer (no live cursor room for it). */
+  coworker: boolean
 }
 
 type DirectoryPerson = { id: string; name: string; image?: string | null; kind?: 'human' | 'coworker' }
@@ -62,6 +64,8 @@ const CLOSED = 2
 const RETRY_MS = [5_000, 15_000, 60_000]
 /** At work right now: offline people have no place, co-workers' statuses are not a place either. */
 const AT_WORK: ReadonlySet<PresenceStatus> = new Set(['online', 'away', 'in_call', 'dnd'])
+/** An AI co-worker is at work where its latest tool calls were (owner 2026-12-21), unless paused or capped. */
+const COWORKER_AT_WORK: ReadonlySet<PresenceStatus> = new Set(['available', 'busy'])
 const PEOPLE_ROUTE = '/api/messages/people'
 
 const reason = (err: unknown) => (err instanceof Error ? err.message : String(err))
@@ -105,9 +109,11 @@ export class CompanyPresence {
     if (!directory) return []
     const out: PresencePerson[] = []
     for (const e of Object.values(this.#entries)) {
-      if (e.userId === this.env.me || !AT_WORK.has(e.status) || !e.where) continue
+      if (e.userId === this.env.me || !e.where) continue
       const person = directory[e.userId]
-      if (!person || person.kind === 'coworker') continue
+      if (!person) continue
+      const coworker = person.kind === 'coworker'
+      if (!(coworker ? COWORKER_AT_WORK : AT_WORK).has(e.status)) continue
       const where = e.where
       const presence: PresenceView = { userId: e.userId, status: e.status, doNotDisturb: e.doNotDisturb, lastSeenAt: e.lastSeenAt }
       const place = where.item?.title ?? (where.area ? this.env.areaName(where.area) : null)
@@ -119,6 +125,7 @@ export class CompanyPresence {
         where,
         place,
         label: place ? `${person.name} · ${place}` : person.name,
+        coworker,
       })
     }
     return out.sort(byName)

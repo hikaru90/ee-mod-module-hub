@@ -1,10 +1,9 @@
 <script lang="ts">
-  /* eslint-disable svelte/no-navigation-without-resolve -- tab hrefs go through appHref(), which calls resolve() */
   import type { Snippet } from 'svelte'
   import { m } from '../../paraglide/messages.js'
   import type { AreaTab } from '../../shell/area-nav'
-  import { appHref } from '../../shell/href'
   import PageTitle from './page-title.svelte'
+  import PillTabs from './pill-tabs.svelte'
 
   /**
    * The one page header (C3b): the title row (`PageTitle`: the pane's first 80px row —
@@ -67,24 +66,14 @@
     </div>
   {/if}
   {#if tabs && tabs.length > 0}
-    <!-- Controls are pills: a pill track, the current tab the lit light pill on it (surface-light). One
-         style for every tab row, second levels too (owner 2026-12-20: no underlined tabs). -->
-    <nav
-      class="{description || lead ? 'mt-4' : 'mt-1'} flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full bg-muted p-1"
-      aria-label={navLabel ?? m.nav_page_sections({ title })}
-      data-testid={navTestId}
-    >
-      {#each tabs as tab (tab.id)}
-        <a
-          href={appHref(tab.href)}
-          aria-current={current === tab.id ? 'page' : undefined}
-          data-testid={tabTestId(tab.id)}
-          class="shrink-0 rounded-full px-3.5 py-1.5 text-sm whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring {current ===
-          tab.id
-            ? 'surface-light font-medium'
-            : 'text-muted-foreground hover:text-foreground'}">{tab.label}</a
-        >
-      {/each}
-    </nav>
+    <!-- Controls are pills: a pill track, the current tab the white pill sliding on it. -->
+    <PillTabs
+      class="mt-5"
+      {tabs}
+      {current}
+      label={navLabel ?? m.nav_page_sections({ title })}
+      testId={navTestId}
+      {tabTestId}
+    />
   {/if}
 </header>

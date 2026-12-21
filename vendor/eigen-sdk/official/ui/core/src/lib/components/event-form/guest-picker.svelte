@@ -1,11 +1,11 @@
 <script lang="ts" module>
   // In a .ts file so a plain TypeScript import (the SDK's UI kit) reaches it; re-exported for Svelte importers.
-  import { isEmail as isEmailAddress, type EmailGuest as Guest, type GuestSuggestion } from './email-guest'
+  import { isEmail as isEmailAddress, type EmailGuest as Guest, type GuestSuggestion as Suggestion } from './email-guest'
   export type EmailGuest = Guest
   export const isEmail = isEmailAddress
   /** A colleague who can be invited. */
   export type PickablePerson = { id: string; name: string; email?: string | null; image?: string | null }
-  export type { GuestSuggestion } from './email-guest'
+  export type GuestSuggestion = Suggestion
 </script>
 
 <script lang="ts">

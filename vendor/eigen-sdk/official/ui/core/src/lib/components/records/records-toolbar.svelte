@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { SearchField } from '../ui/search-field'
   import ArrowDownUp from '@lucide/svelte/icons/arrow-up-down'
   import Columns3 from '@lucide/svelte/icons/columns-3'
   import Kanban from '@lucide/svelte/icons/kanban'
@@ -395,7 +396,7 @@
           </label>
           <p class="text-xs text-muted-foreground">{m.records_card_fields_hint()}</p>
         {/if}
-        <input bind:value={fieldQuery} class={FIELD} placeholder={m.records_search_fields()} aria-label={m.records_search_fields()} />
+        <SearchField bind:value={fieldQuery} placeholder={m.records_search_fields()} aria-label={m.records_search_fields()} />
         <ul class="max-h-72 overflow-y-auto">
           {#each fieldList as a (a.id)}
             <li>

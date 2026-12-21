@@ -109,7 +109,7 @@
         {side}
         sideOffset={6}
         collisionPadding={12}
-        class="z-50 w-max max-w-72 rounded-xl bg-popover px-3 py-2 text-popover-foreground shadow-md ring-1 ring-foreground/10"
+        class="z-50 w-max max-w-72 rounded-xl glass px-3 py-2 text-popover-foreground shadow-md"
       >
         <div data-testid="{testid}-list">
           <p class="text-xs font-medium text-muted-foreground">{title}</p>

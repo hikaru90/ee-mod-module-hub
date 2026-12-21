@@ -45,6 +45,7 @@ shim implementations (`core/manifest.json`). The release build still uses the re
 | `page`                                     | `$app/state` (island shim)               |
 | `PageFrame`                                | `$lib/components/page/page-frame.svelte` |
 | `PageHeader`                               | `$lib/components/page/page-header.svelte` |
+| `PillTabs`                                 | `$lib/components/page/pill-tabs.svelte`   |
 | `PageTitle` (the 64px title row alone)     | `$lib/components/page/page-title.svelte` |
 | `Popover` (namespace)                      | `$lib/components/ui/popover`             |
 | `enterSends`                               | `$lib/components/keys/enter-sends`       |
@@ -122,3 +123,20 @@ client; Contacts and Drive tables can follow. All from `$lib/components/records`
 | `OPERATORS_BY_TYPE`, `UNARY_OPERATORS`, `operandKind`, `newClause`, `withOperator`, `clauseIsComplete`, `matches`, `compareValues`, `applyView`, `sortBy`, `moveColumn`, `toggleColumn`, `resizeColumn`, `viewsDiffer` | `records/view.ts` (the filter/sort rules; the records query takes the same clauses) |
 | `formatCurrency`, `formatDate`, `operatorLabel`, `valueText`, `RECORD_TONE` | `records/format.ts` |
 | `Select`, `Switch`, `Command`, `ToggleGroup`, `Field`, `ButtonGroup`, `Badge` (shadcn-svelte registry parts), `GuestSuggestion` | `$lib/components/ui/*`, `$lib/components/event-form/email-guest` |
+
+### Appended (remembered view settings)
+
+| export                                  | core source                     |
+| --------------------------------------- | ------------------------------- |
+| `rememberedValue`, `oneOf`, `sortStateOf` | `$lib/stores/remembered-view` |
+| `PillTabs`                              | `$lib/components/page/pill-tabs.svelte` |
+
+## Floating surfaces are glass, and always a shadcn part (owner, 2026-12-21)
+
+Everything that floats over the page is a shadcn-svelte part, never a hand-built absolute div:
+action menus → `DropdownMenu`, pickers/panels/autocompletes → `Popover` (+ `Command` for a
+searchable list), drop-downs → `Select`. Their content carries the core `glass` utility
+(`src/routes/layout.css`: frosted, slightly translucent, strong blur), so the look changes in one
+place. Don't add bg/border/shadow/rounded to the content. Rows keep plain `hover:bg-muted` /
+`bg-accent`: glass redeclares both as a translucent foreground tint, so hovers never punch a solid
+block into it. Toasts and inline tooltips stay solid.

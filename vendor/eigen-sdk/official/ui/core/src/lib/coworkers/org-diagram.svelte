@@ -5,6 +5,7 @@
   import Network from '@lucide/svelte/icons/network'
   import { enhance } from '$app/forms'
   import { resolve } from '$app/paths'
+  import PillTabs from '../components/page/pill-tabs.svelte'
   import { Button } from '../components/ui/button'
   import { Input } from '../components/ui/input'
   import { Textarea } from '../components/ui/textarea'
@@ -102,35 +103,19 @@
 
 <div class="space-y-4">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <div
-      class="inline-flex gap-0.5 rounded-full bg-muted p-0.5"
+    <PillTabs
       role="group"
-      aria-label={m.org_view_toggle_label()}
-      data-testid="org-view-toggle"
-    >
-      <Button
-        variant={view === 'diagram' ? 'secondary' : 'ghost'}
-        size="xs"
-        aria-pressed={view === 'diagram'}
-        data-testid="org-view-diagram"
-        onclick={() => (view = 'diagram')}
-        class={view === 'diagram' ? '' : 'text-muted-foreground hover:text-foreground'}
-      >
-        <Network class="size-3.5" aria-hidden="true" />
-        {m.org_view_diagram()}
-      </Button>
-      <Button
-        variant={view === 'list' ? 'secondary' : 'ghost'}
-        size="xs"
-        aria-pressed={view === 'list'}
-        data-testid="org-view-list"
-        onclick={() => (view = 'list')}
-        class={view === 'list' ? '' : 'text-muted-foreground hover:text-foreground'}
-      >
-        <List class="size-3.5" aria-hidden="true" />
-        {m.org_view_list()}
-      </Button>
-    </div>
+      size="sm"
+      label={m.org_view_toggle_label()}
+      testId="org-view-toggle"
+      current={view}
+      tabs={[
+        { id: 'diagram', label: m.org_view_diagram(), icon: Network },
+        { id: 'list', label: m.org_view_list(), icon: List },
+      ]}
+      tabTestId={(id) => `org-view-${id}`}
+      onselect={(id) => (view = id)}
+    />
   </div>
 
   {#if view === 'list'}
