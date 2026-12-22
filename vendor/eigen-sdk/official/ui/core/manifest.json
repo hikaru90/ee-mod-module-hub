@@ -1,6 +1,6 @@
 {
   "$comment": "Written by the core's scripts/sdk-vendor.mjs: the core sources the UI kit reaches, copied with $lib rewritten to relative paths. Never edit; re-vendor.",
-  "commit": "abcf5fc769024e8dabb0559e081fe1642d9daa6c",
+  "commit": "ae5ab38a44f4809d331ca456b9078769573eacc8",
   "files": [
     {
       "path": "official/ui/core/contracts/official-module.ts",
@@ -150,7 +150,7 @@
     {
       "path": "official/ui/core/src/lib/components/page/page-frame.svelte",
       "source": "src/lib/components/page/page-frame.svelte",
-      "sha256": "0bfed0c7e52897cde6a453e08ab6bec28225b6bdf1a54e21edf5f6367cc0d138"
+      "sha256": "408b356bffff5450c0302d79803f16ea05121884d5850b30c7c68b6016cafca4"
     },
     {
       "path": "official/ui/core/src/lib/components/page/page-header.svelte",
@@ -160,12 +160,12 @@
     {
       "path": "official/ui/core/src/lib/components/page/page-title.svelte",
       "source": "src/lib/components/page/page-title.svelte",
-      "sha256": "94717a14102e424fdffc803e6fb7adb4032f1c53796384105fe44c54a37b2d8c"
+      "sha256": "4ea9994bfade1f293ebe4d16eb09b61167bc818a7e7eca1af533fd57da876ad3"
     },
     {
       "path": "official/ui/core/src/lib/components/page/pill-tabs.svelte",
       "source": "src/lib/components/page/pill-tabs.svelte",
-      "sha256": "d61402de09531b19ab80f5f7bf69b53b1313401ad95457085468cf0a4d07e18c"
+      "sha256": "ef50f099df6a42bcef7dc713bef3beabfdf70681e4208a64cdf940fda699e289"
     },
     {
       "path": "official/ui/core/src/lib/components/page/public-frame.svelte",
@@ -430,7 +430,7 @@
     {
       "path": "official/ui/core/src/lib/components/ui/button/button-variants.ts",
       "source": "src/lib/components/ui/button/button-variants.ts",
-      "sha256": "db225cd8ba603a57221d698064dae633d927abfb6416d55384f2c777f0949abb"
+      "sha256": "47bb1539d33a640fe7c219a6f38bc49993516d4e7f86068a14117bc4dde0821f"
     },
     {
       "path": "official/ui/core/src/lib/components/ui/button/button.svelte",

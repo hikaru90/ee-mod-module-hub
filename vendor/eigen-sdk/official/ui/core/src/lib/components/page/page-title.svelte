@@ -69,7 +69,9 @@
     {#if status}<StatusPill label={status.label} on={status.on} />{/if}
   </div>
   {#if actions}
-    <div class="ml-auto flex shrink-0 flex-wrap items-center gap-2" data-testid="page-actions">
+    <!-- No ml-auto (owner 2026-12-22, phones): on one line the row's justify-between puts the actions right; wrapped
+         under the title they start at its left edge instead of hanging off the right. -->
+    <div class="flex min-w-0 flex-wrap items-center gap-2" data-testid="page-actions">
       {@render actions()}
     </div>
   {/if}

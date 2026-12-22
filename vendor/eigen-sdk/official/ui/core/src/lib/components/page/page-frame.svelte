@@ -15,7 +15,9 @@
   let { testid, children }: { testid?: string; children: Snippet } = $props()
 </script>
 
-<div class="frame w-full min-w-0 px-4 pt-6 pb-16 sm:px-6" data-page-frame data-testid={testid}>
+<!-- overflow-x-clip (owner 2026-12-22): a row wider than a phone is cut at the frame, never pans the page sideways
+     (clip, unlike hidden, cannot be scrolled — not by focus, not by an anchor). -->
+<div class="frame w-full min-w-0 overflow-x-clip px-4 pt-6 pb-16 sm:px-6" data-page-frame data-testid={testid}>
   {@render children()}
 </div>
 

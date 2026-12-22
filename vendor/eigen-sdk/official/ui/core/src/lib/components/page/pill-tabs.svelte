@@ -169,7 +169,7 @@
 
 {#if role === 'nav'}
   <nav
-    class="relative flex h-(--control-h) w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-muted p-1 {className}"
+    class="relative flex h-(--control-h) w-fit max-w-full items-center gap-0.5 overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-muted p-1 {className}"
     aria-label={label}
     data-testid={testId}
     {@attach measure}
@@ -178,7 +178,7 @@
   </nav>
 {:else}
   <div
-    class="relative flex h-(--control-h) max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-muted p-1 {fill
+    class="relative flex h-(--control-h) max-w-full items-center gap-0.5 overflow-x-auto overflow-y-hidden overscroll-x-contain rounded-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-muted p-1 {fill
       ? 'w-full'
       : 'w-fit'} {className}"
     {role}
